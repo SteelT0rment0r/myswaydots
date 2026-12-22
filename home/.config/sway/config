@@ -34,7 +34,7 @@ client.background #181818
 output * bg "/home/behzat/Pictures/Wallpapers/voidgruv.png" fill
 
 # --- input ------------------------------------------------------
-input type:keyboard xkb_layout "tr"
+input type:keyboard xkb_layout "us"
 
 input type:touchpad {
     natural_scroll enabled
