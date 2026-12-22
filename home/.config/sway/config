@@ -31,7 +31,7 @@ client.urgent #978A75 #181818 #e5dac7 #978A75 #978A75
 client.background #181818
 
 # --- output -----------------------------------------------------
-output * bg "/home/behzat/Pictures/Wallpapers/voidgruv.png" fill
+output * bg "~/Pictures/Wallpapers/voidgruv.png" fill #0d0f11
 
 # --- input ------------------------------------------------------
 input type:keyboard xkb_layout "us"
