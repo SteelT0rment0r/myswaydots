@@ -33,7 +33,9 @@ NetworkManager (nmcli) bluez (bluetoothctl)
 ```
 
 Fonts: **Maple Mono NF** (Nerd Font) plus `Noto Sans Mono CJK JP` for CJK
-fallback. Put wallpapers in `~/Pictures/Wallpapers`.
+fallback. A starter set of wallpapers ships in `home/Pictures/Wallpapers`
+(installed to `~/Pictures/Wallpapers` by the `cp -r` below); drop your own
+in there too — the wallpaper picker scans it.
 
 ## Install
 
@@ -103,5 +105,6 @@ home/
 │   ├── waybar/
 │   └── xsettingsd/
 ├── .local/share/wayland-sessions/sway.desktop
+├── Pictures/Wallpapers/  # starter wallpapers for the picker
 └── .zshrc
 ```
