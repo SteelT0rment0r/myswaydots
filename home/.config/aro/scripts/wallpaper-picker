@@ -1,0 +1,62 @@
+
+#!/usr/bin/env bash
+# Sway wallpaper picker — persistent selection.
+set -euo pipefail
+
+STATE_DIR="$HOME/.local/state"
+STATE="$STATE_DIR/wallpaper"
+WALL_DIR="$HOME/Pictures/Wallpapers"
+THEME="$HOME/.config/rofi/wallpaper.rasi"
+
+mkdir -p "$STATE_DIR" "$WALL_DIR"
+
+# Load wallpaper list in deterministic order.
+mapfile -d '' -t wallpapers < <(
+    find "$WALL_DIR" -maxdepth 3 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' \
+           -o -iname '*.png' -o -iname '*.webp' \) \
+        -print0 2>/dev/null | sort -z
+)
+
+# Handle Rofi selection.
+if [[ -n "${ROFI_RETV:-}" ]]; then
+    if [[ "$ROFI_RETV" == "1" && -n "${ROFI_INFO:-}" ]]; then
+        if [[ ! -f "$ROFI_INFO" ]]; then
+            exit 1
+        fi
+
+        printf 'wallpaper = %s\n' "$ROFI_INFO" > "$STATE"
+
+        notify-send -u low "Wallpaper" \
+            "$(basename "$ROFI_INFO")" >/dev/null 2>&1 || true
+        exit 0
+    fi
+
+    for file in "${wallpapers[@]}"; do
+        printf '%s\0icon\x1f%s\x1finfo\x1f%s\n' \
+            "$(basename "$file")" "$file" "$file"
+    done
+
+    exit 0
+fi
+
+# Find the saved wallpaper's exact row.
+CURRENT="$(sed -n 's/^wallpaper[[:space:]]*=[[:space:]]*//p' \
+    "$STATE" | tail -n 1)"
+
+SELECTED_ROW=0
+
+for i in "${!wallpapers[@]}"; do
+    if [[ "${wallpapers[$i]}" == "$CURRENT" ]]; then
+        SELECTED_ROW="$i"
+        break
+    fi
+done
+
+# Launch Rofi.
+exec rofi \
+    -show wallpaper \
+    -modi "wallpaper:/usr/bin/bash $0" \
+    -theme "$THEME" \
+    -show-icons \
+    -selected-row "$SELECTED_ROW"

@@ -1,0 +1,226 @@
+// Waybar modules configuration -----------------------------
+
+{
+	// waybar-backlight
+    "backlight": {
+		"interval": 2,
+		"align": 0,
+		"rotate": 0,
+        //"device": "amdgpu_bl0",
+        "format": "*{percent}%",
+        "on-click": "",
+        "on-click-middle": "",
+        "on-click-right": "",
+        "on-update": "",
+        //"on-scroll-up": "light -A 5%",
+        //"on-scroll-down": "light -U 5%",
+        "smooth-scrolling-threshold": 1,
+    },
+
+	// waybar-battery
+    "battery": {
+		"interval": 60,
+		"align": 0,
+		"rotate": 0,
+		//"bat": "BAT1",
+		//"adapter": "ACAD",
+		"full-at": 100,
+		"design-capacity": false,
+        "states": {
+            "good": 95,
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-full": "{icon}",
+        //"format-good": "",
+        "format-alt": "{icon} {time}",
+        "format-icons": [" ", " ", " ", " ", " "],
+        "format-time": "{H}h {M}min",
+        "tooltip": true,
+        "on-click": "~/.config/aro/scripts/rofi_powerprofile",
+    },
+
+	// waybar-bluetooth
+    "bluetooth": {
+        //"controller": "controller1",
+        //"format-device-preference": "",
+        "format": "",
+        "format-on": "",
+        "format-off": "",
+        "format-disabled": "",
+        "format-connected": "",
+        "format-connected-battery": "",
+        "tooltip": true,
+        "tooltip-format": "{controller_alias}\t{controller_address}",
+        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+        "on-click": "~/.config/aro/scripts/rofi_bluetooth",
+        "on-click-right": "blueman-manager",
+    },
+
+	// waybar-clock
+    "clock": {
+		"interval": 60,
+		"align": 0,
+		"rotate": 0,
+        "tooltip-format": "<big>{:%B %Y}</big>\n<tt><small>{calendar}</small></tt>",
+        "format": "{:%H:%M}",
+        "format-alt": " {:%a %b %d, %G}"
+    },
+
+	// waybar-custom
+
+    
+	// waybar-idle-inhibitor
+    "idle_inhibitor": {
+         "format": "{icon}",
+         "format-icons": {
+             "activated": "",
+             "deactivated": ""
+         },
+         "timeout": 30
+    },
+
+	// waybar-spotify
+
+ 
+	// waybar-network
+    "network": {
+		"interval": 5,
+        //"interface": "wlan*", // (Optional) To force the use of this interface, set it for netspeed to work
+        "align": 2,
+        "format-wifi": " ",
+        "format-ethernet": "",
+        "format-linked": "",
+        "format-disconnected": "睊",
+        "format-disabled": "睊",
+        "format-alt": " ",
+        "tooltip-format": " {ifname} via {gwaddr}",
+        "on-click": "~/.config/aro/scripts/rofi_network",
+    },
+
+	// waybar-pulseaudio
+    "pulseaudio": {
+        //"format": "{volume}% {icon} {format_source}",
+        "format": "{icon} {volume}%",
+        "format-muted": " Mute",
+        "format-bluetooth": " {volume}%",
+        "format-bluetooth-muted": " Mute",
+        "format-source": " {volume}%",
+        "format-source-muted": " Mute",
+        "format-icons": {
+            "headphone": "",
+            "hands-free": "",
+            "headset": "",
+            "phone": "",
+            "portable": "",
+            "car": "",
+            "default": ["", "", ""]
+        },
+        "scroll-step": 5.0,
+        "on-click": "foot -a wiremix -T wiremix wiremix",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "smooth-scrolling-threshold": 1,
+    },
+
+// waybar-pulseaudio-slider
+"pulseaudio/slider": {
+    "min": 0,
+    "max": 100,
+    "orientation": "horizontal",
+    "target": "sink",
+    "zero-on-mute": true,
+    "unmute-on-volume-change": true,
+    "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+},
+
+
+  // sway workspaces (Aro's ext/workspaces replaced with native sway module)
+"sway/workspaces": {
+    "disable-scroll": false,
+    "disable-click": false,
+    "all-outputs": true,
+    "persistent-workspaces": {
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": [],
+        "5": [],
+        "6": [],
+        "7": [],
+        "8": []
+    },
+    "custom-sort": ["1", "2", "3", "4", "5", "6", "7", "8"],
+    "format": "{name}"
+},
+
+	// waybar-mpd (rmpc)
+    "mpd": {
+        "server": "127.0.0.1",
+        "port": 6601,
+        "interval": 5,
+        "playing-interval": 1000,
+        "format": "{stateIcon} {artist} - {title}",
+        "format-paused": "{stateIcon} {artist} - {title}",
+        "format-stopped": "",
+        "format-disconnected": "",
+        "state-icons": {
+            "playing": "\uf04c",
+            "paused": "\uf04b"
+        },
+        "title-len": 30,
+        "artist-len": 20,
+        "ellipsis": "...",
+        "tooltip-format": "MPD\n{artist} - {title}\n{album}",
+        "on-click": "rmpc togglepause",
+        "on-click-right": "rmpc next",
+        "on-click-middle": "rmpc prev",
+        "on-scroll-up": "rmpc volume +5",
+        "on-scroll-down": "rmpc volume -5"
+    },
+
+	// waybar-notifications
+    "custom/notifications": {
+        "exec": "~/.config/aro/scripts/notify-bar-icon",
+        "return-type": "json",
+        "interval": 2,
+        "format": "{}",
+        "tooltip": true,
+        "on-click": "~/.config/aro/scripts/rofi_notifications",
+        "on-click-right": "makoctl mode -t do-not-disturb"
+    },
+
+	// waybar-mpris
+    "mpris": {
+        "format": "{status_icon} {dynamic}",
+        "format-paused": "{status_icon} {dynamic}",
+        "format-stopped": "",
+        "dynamic-order": ["title", "artist"],
+        "dynamic-len": 35,
+        "title-len": 30,
+        "artist-len": 20,
+        "ellipsis": "...",
+        "player-icons": {
+            "default": ""
+        },
+        "status-icons": {
+            "playing": "",
+            "paused": ""
+        },
+        "on-click": "playerctl play-pause",
+        "on-click-right": "playerctl next",
+        "on-click-middle": "playerctl previous",
+        "tooltip-format": "{player} ({status})\n{title}\n{artist}"
+    },
+	
+// waybar-tray
+    "tray": {
+        "icon-size": 16,
+        "spacing": 10
+    }
+}

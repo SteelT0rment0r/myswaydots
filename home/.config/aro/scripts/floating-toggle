@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+import json
+import subprocess
+import sys
+
+# Get the focused window ID from sway
+def get_focused_id():
+    result = subprocess.run(
+        ["swaymsg", "-t", "get_tree"],
+        capture_output=True, text=True
+    )
+    tree = json.loads(result.stdout)
+    
+    def walk(node):
+        if node.get("focused"):
+            return node.get("id")
+        for key in ("nodes", "floating_nodes"):
+            for child in node.get(key, []):
+                r = walk(child)
+                if r:
+                    return r
+        return None
+    
+    return walk(tree)
+
+# Check if a window is a foot terminal
+def is_foot_window(window_id):
+    # Get the full tree and find the window with this ID
+    result = subprocess.run(
+        ["swaymsg", "-t", "get_tree"],
+        capture_output=True, text=True
+    )
+    tree = json.loads(result.stdout)
+    
+    def find_window(node, target_id):
+        if node.get("id") == target_id:
+            return node
+        for key in ("nodes", "floating_nodes"):
+            for child in node.get(key, []):
+                r = find_window(child, target_id)
+                if r:
+                    return r
+        return None
+    
+    window = find_window(tree, window_id)
+    if window:
+        app_id = window.get("app_id", "")
+        wclass = window.get("class", "")
+        return "foot" in (app_id + (wclass or ""))
+    return False
+
+# Toggle floating for a window
+def toggle_floating(window_id):
+    wid = str(window_id)
+    subprocess.run(
+        ["swaymsg", "[id=" + wid + "]", "floating", "toggle"],
+        capture_output=True, text=True
+    )
+
+# Resize a window
+def resize_window(window_id, width, height):
+    wid = str(window_id)
+    subprocess.run(
+        ["swaymsg", "[id=" + wid + "]", "resize", "set", str(width) + " " + str(height)],
+        capture_output=True, text=True
+    )
+
+# Center a window
+def center_window(window_id):
+    wid = str(window_id)
+    subprocess.run(
+        ["swaymsg", "[id=" + wid + "]", "floating", "position", "center"],
+        capture_output=True, text=True
+    )
+
+# Main logic
+focused_id = get_focused_id()
+if not focused_id:
+    print("No focused window found", file=sys.stderr)
+    sys.exit(1)
+
+# Check if the focused window is foot
+foot = is_foot_window(focused_id)
+
+if foot:
+    # Foot window: ensure floating and resize to 708x474
+    toggle_floating(focused_id)
+    resize_window(focused_id, 708, 474)
+    center_window(focused_id)
+else:
+    # Non-foot window: just toggle floating
+    toggle_floating(focused_id)

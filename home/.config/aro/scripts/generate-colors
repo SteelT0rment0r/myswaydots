@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""Generate Simple-Aro sway color files inside the isolated pywal cache.
+
+Pywal writes its raw palette to PYWAL_CACHE_DIR. This script renders the
+repo's templates and kitty/nvim colors from that palette without touching
+~/.config/wal or ~/.cache/wal (which belong to XFCE).
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+cache = Path(os.environ.get("PYWAL_CACHE_DIR", str(HOME / ".cache" / "wal")))
+templates = HOME / ".config" / "wal" / "templates"
+
+palette_file = cache / "colors"
+fallback = [
+    "#0d0f11", "#ff7272", "#9bff7f", "#ffe372", "#f2f2f2", "#767676",
+    "#ffffff", "#ffefef", "#a59999", "#ff9f9f", "#b9ffa5", "#ffeda5",
+    "#ffffff", "#ffffff", "#ffffff", "#c2c3c3",
+]
+
+if palette_file.exists():
+    colors = [line.strip() for line in palette_file.read_text().splitlines() if line.strip().startswith("#")]
+else:
+    colors = fallback
+colors = (colors + fallback)[:16]
+
+values = {
+    "background": colors[0],
+    "foreground": colors[15],
+    "cursor": colors[15],
+    "background-alt": colors[0],
+    "accent": colors[6],
+    "selected": colors[4],
+    "urgent": colors[3],
+}
+for i, color in enumerate(colors):
+    values[f"color{i}"] = color
+
+cache.mkdir(parents=True, exist_ok=True)
+
+# Yazi theme: Yazi only reads theme.toml (yconfig.toml is ignored), so render
+# the whole theme from the pywal palette to keep the UI in sync.
+yazi_dir = HOME / ".config" / "yazi"
+yazi_dir.mkdir(parents=True, exist_ok=True)
+
+
+def style(fg=None, bg=None, attrs=""):
+    parts = []
+    if fg:
+        parts.append(f'fg = "{fg}"')
+    if bg:
+        parts.append(f'bg = "{bg}"')
+    if attrs:
+        parts.append(attrs)
+    return "{ " + ", ".join(parts) + " }" if parts else "{}"
+
+
+# Use ANSI color names, not hex: Yazi then follows the terminal palette, and
+# pywal-reload's OSC sequences recolor an open Yazi live when the wallpaper
+# changes.
+red, green, yellow, blue, magenta, cyan = "red", "green", "yellow", "blue", "magenta", "cyan"
+gray, white, black = "darkgray", "white", "black"
+
+yazi_theme = {
+    "app": {"overall": style(bg=black, fg=white)},
+    "mgr": {
+        "cwd": style(fg=cyan),
+        "find_keyword": style(fg=yellow, attrs="bold = true, italic = true, underline = true"),
+        "find_position": style(fg=magenta, bg="reset", attrs="bold = true, italic = true"),
+        "symlink_target": style(fg=magenta, attrs="italic = true"),
+        "marker_copied": style(fg=green, bg=green),
+        "marker_cut": style(fg=red, bg=red),
+        "marker_marked": style(fg=cyan, bg=cyan),
+        "marker_selected": style(fg=yellow, bg=yellow),
+        "count_copied": style(fg=black, bg=green),
+        "count_cut": style(fg=black, bg=red),
+        "count_selected": style(fg=black, bg=yellow),
+        "border_style": style(fg=gray),
+    },
+    "tabs": {
+        "active": style(bg=blue, attrs="bold = true"),
+        "inactive": style(fg=blue, bg=gray),
+    },
+    "mode": {
+        "normal_main": style(bg=blue, attrs="bold = true"),
+        "normal_alt": style(fg=blue, bg=gray),
+        "select_main": style(bg=red, attrs="bold = true"),
+        "select_alt": style(fg=red, bg=gray),
+        "unset_main": style(bg=red, attrs="bold = true"),
+        "unset_alt": style(fg=red, bg=gray),
+    },
+    "status": {
+        "overall": "{}",
+        "perm_sep": style(fg=gray),
+        "perm_type": style(fg=green),
+        "perm_read": style(fg=yellow),
+        "perm_write": style(fg=red),
+        "perm_exec": style(fg=cyan),
+        "progress_label": style(attrs="bold = true"),
+        "progress_normal": style(fg=green, bg=black),
+        "progress_error": style(fg=yellow, bg=red),
+    },
+    "which": {
+        "border": style(fg=blue),
+        "mask": "{}",
+        "cand": style(fg=cyan),
+        "rest": style(fg=gray),
+        "desc": style(fg=magenta),
+        "separator_style": style(fg=gray),
+    },
+    "confirm": {
+        "border": style(fg=blue),
+        "title": style(fg=blue),
+        "body": "{}",
+        "list": "{}",
+        "btn_yes": style(attrs="reversed = true"),
+        "btn_no": "{}",
+    },
+    "spot": {
+        "border": style(fg=blue),
+        "title": style(fg=blue),
+        "tbl_col": style(fg=blue),
+        "tbl_cell": style(fg=yellow, attrs="reversed = true"),
+    },
+    "notify": {
+        "title_info": style(fg=green),
+        "title_warn": style(fg=yellow),
+        "title_error": style(fg=red),
+    },
+    "pick": {
+        "border": style(fg=blue),
+        "active": style(fg=magenta, attrs="bold = true"),
+        "inactive": "{}",
+    },
+    "input": {
+        "border": style(fg=blue),
+        "title": "{}",
+        "value": "{}",
+        "selected": style(attrs="reversed = true"),
+    },
+    "cmp": {
+        "border": style(fg=blue),
+        "active": style(attrs="reversed = true"),
+        "inactive": "{}",
+    },
+    "tasks": {
+        "border": style(fg=blue),
+        "title": "{}",
+        "hovered": style(fg=magenta, attrs="bold = true"),
+    },
+    "help": {
+        "border": style(fg=blue),
+        "chord": style(fg=cyan),
+        "action": "{}",
+        "hovered": style(attrs="reversed = true, bold = true"),
+    },
+}
+
+theme_lines = [
+    "# Generated by generate-colors from the pywal palette; do not edit.",
+    "#:schema https://yazi-rs.github.io/schemas/theme.json",
+    "",
+]
+for section, fields in yazi_theme.items():
+    theme_lines.append(f"[{section}]")
+    theme_lines += [f"{key} = {value}" for key, value in fields.items()]
+    theme_lines.append("")
+theme_lines += [
+    "[filetype]",
+    "rules = [",
+    f'    {{ mime = "**/image/*", fg = "{yellow}" }},',
+    f'    {{ mime = "**/{{audio,video}}/*", fg = "{magenta}" }},',
+    f'    {{ mime = "**/application/{{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}}", fg = "{red}" }},',
+    f'    {{ mime = "**/application/{{pdf,doc,rtf}}", fg = "{cyan}" }},',
+    f'    {{ mime = "vfs/{{absent,stale}}", fg = "{gray}" }},',
+    f'    {{ url = "*", is = "orphan", bg = "{red}" }},',
+    f'    {{ url = "*", is = "exec", fg = "{green}" }},',
+    f'    {{ url = "*", is = "dummy", bg = "{red}" }},',
+    f'    {{ url = "*/", is = "dummy", bg = "{red}" }},',
+    f'    {{ url = "*/", fg = "{blue}" }},',
+    "]",
+]
+(yazi_dir / "theme.toml").write_text("\n".join(theme_lines) + "\n")
+# The old generator wrote to a file Yazi never reads; clean it up.
+(yazi_dir / "yconfig.toml").unlink(missing_ok=True)
+
+for name, targets in (
+    # cache copy + a copy next to the app config so nothing needs a hardcoded
+    # path to this machine's home directory
+    ("colors-waybar.css", (cache / "colors-waybar.css", HOME / ".config" / "waybar" / "colors.css")),
+    ("colors.rasi", (cache / "colors.rasi", HOME / ".config" / "rofi" / "shared" / "colors.rasi")),
+):
+    template = templates / name
+    if template.exists():
+        try:
+            content = template.read_text().format(**values)
+        except (KeyError, ValueError) as exc:
+            print(f"generate-colors: bad template {name}: {exc}", file=sys.stderr)
+            continue
+        for target in targets:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content)
+
+kitty_lines = [
+    f"background {colors[0]}",
+    f"foreground {colors[15]}",
+    f"cursor {colors[15]}",
+    f"selection_foreground {colors[0]}",
+    f"selection_background {colors[6]}",
+]
+kitty_lines += [f"color{i} {color}" for i, color in enumerate(colors)]
+(cache / "colors-kitty.conf").write_text("\n".join(kitty_lines) + "\n")
+
+foot_lines = [
+    "[colors-dark]",
+    f"foreground={colors[15].lstrip('#')}",
+    f"background={colors[0].lstrip('#')}",
+    f"selection-foreground={colors[0].lstrip('#')}",
+    f"selection-background={colors[6].lstrip('#')}",
+    f"cursor={colors[0].lstrip('#')} {colors[15].lstrip('#')}",
+    "",
+]
+for i, color in enumerate(colors[:8]):
+    foot_lines.append(f"regular{i}={color.lstrip('#')}")
+for i, color in enumerate(colors[8:16], start=0):
+    foot_lines.append(f"bright{i}={color.lstrip('#')}")
+(cache / "colors-foot.ini").write_text("\n".join(foot_lines) + "\n")
+
+# Foot reads its config at startup, so keep the included color file itself
+# up to date (foot.ini: include=~/.config/foot/pywal-colors.ini).
+foot_dir = HOME / ".config" / "foot"
+foot_dir.mkdir(parents=True, exist_ok=True)
+(foot_dir / "pywal-colors.ini").write_text("\n".join(foot_lines) + "\n")
+
+wal_json = {
+    "background": colors[0],
+    "foreground": colors[15],
+    "cursor": colors[15],
+    "colors": values,
+}
+(cache / "colors.json").write_text(json.dumps(wal_json, indent=2) + "\n")
+
+# Zsh prompt/colors (sourced by ~/.zshrc when running inside sway session)
+zsh_lines = [
+    f'export PYWAL_BG="{colors[0]}"',
+    f'export PYWAL_FG="{colors[15]}"',
+    f'export PYWAL_ACCENT="{colors[6]}"',
+    f'export PYWAL_MUTED="{colors[8]}"',
+    f'export PYWAL_COLOR1="{colors[1]}"',
+    f'export PYWAL_COLOR4="{colors[4]}"',
+    f'export PYWAL_COLOR6="{colors[6]}"',
+    "if [[ -n ${ZSH_VERSION-} ]]; then",
+    f"  PROMPT='%B%F{{{colors[6]}}}%n%f%b%F{{{colors[8]}}} --> %f'",
+    "fi",
+]
+(cache / "colors-zsh.sh").write_text("\n".join(zsh_lines) + "\n")
+
+# btop
+btop = cache / "colors-btop.theme"
+btop.write_text(f"""theme[main_bg]="{colors[0]}"
+theme[main_fg]="{colors[15]}"
+theme[title]="{colors[15]}"
+theme[hi_fg]="{colors[6]}"
+theme[selected_bg]="{colors[8]}"
+theme[selected_fg]="{colors[15]}"
+theme[inactive_fg]="{colors[8]}"
+theme[proc_misc]="{colors[6]}"
+theme[cpu_box]="{colors[4]}"
+theme[mem_box]="{colors[2]}"
+theme[net_box]="{colors[3]}"
+theme[proc_box]="{colors[5]}"
+theme[div_line]="{colors[8]}"
+theme[temp_start]="{colors[2]}"
+theme[temp_mid]="{colors[3]}"
+theme[temp_end]="{colors[1]}"
+theme[cpu_start]="{colors[2]}"
+theme[cpu_mid]="{colors[3]}"
+theme[cpu_end]="{colors[1]}"
+theme[free_start]="{colors[2]}"
+theme[free_mid]="{colors[3]}"
+theme[free_end]="{colors[1]}"
+theme[cached_start]="{colors[2]}"
+theme[cached_mid]="{colors[3]}"
+theme[cached_end]="{colors[1]}"
+theme[available_start]="{colors[2]}"
+theme[available_mid]="{colors[3]}"
+theme[available_end]="{colors[1]}"
+theme[used_start]="{colors[2]}"
+theme[used_mid]="{colors[3]}"
+theme[used_end]="{colors[1]}"
+theme[download_start]="{colors[2]}"
+theme[download_mid]="{colors[3]}"
+theme[download_end]="{colors[1]}"
+theme[upload_start]="{colors[2]}"
+theme[upload_mid]="{colors[3]}"
+theme[upload_end]="{colors[1]}"
+""")
+
+print(f"generate-colors: wrote palette files to {cache}")

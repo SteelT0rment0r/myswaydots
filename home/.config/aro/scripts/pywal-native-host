@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Native messaging host that feeds live pywal colors to the Pywal Live Theme
+extension.  Watches ~/.cache/wal/colors.json and pushes a Firefox theme
+object whenever the palette changes."""
+import json
+import os
+import struct
+import sys
+import time
+
+COLORS = os.path.expanduser('~/.cache/wal/colors.json')
+
+
+def send(obj):
+    data = json.dumps(obj).encode()
+    out = sys.stdout.buffer
+    out.write(struct.pack('@I', len(data)) + data)
+    out.flush()
+
+
+def load_colors():
+    with open(COLORS) as f:
+        return json.load(f).get('colors', {})
+
+
+def darken(hexc, factor):
+    try:
+        r, g, b = (int(hexc[i:i + 2], 16) for i in (1, 3, 5))
+    except (ValueError, AttributeError):
+        return hexc
+    return '#%02x%02x%02x' % (int(r * factor), int(g * factor), int(b * factor))
+
+
+def theme_for(c):
+    bg = c.get('color0', '#0E0F15')
+    fg = c.get('color7', '#bbbece')
+    alt = c.get('color8', '#828590')
+    ac = c.get('color4', '#877988')
+    cy = c.get('color6', '#7397C7')
+    field = darken(ac, 0.30)
+    field_focus = darken(ac, 0.42)
+    popup = darken(alt, 0.22)
+    return {
+        'colors': {
+            'frame': bg,
+            'frame_inactive': bg,
+            'toolbar': bg,
+            'toolbar_text': fg,
+            'tab_background_text': fg,
+            'tab_background_separator': bg,
+            'tab_selected': ac,
+            'tab_text': bg,
+            'tab_line': ac,
+            'toolbar_field': field,
+            'toolbar_field_text': fg,
+            'toolbar_field_border': ac,
+            'toolbar_field_focus': field_focus,
+            'toolbar_field_text_focus': fg,
+            'toolbar_field_border_focus': cy,
+            'toolbar_top_separator': bg,
+            'toolbar_bottom_separator': bg,
+            'toolbar_vertical_separator': ac,
+            'button_background_hover': ac,
+            'button_background_active': ac,
+            'icons': fg,
+            'icons_attention': cy,
+            'popup': popup,
+            'popup_text': fg,
+            'popup_border': ac,
+            'popup_highlight': ac,
+            'popup_highlight_text': bg,
+            'sidebar': bg,
+            'sidebar_text': fg,
+            'sidebar_border': ac,
+            'ntp_background': bg,
+            'ntp_text': fg,
+            'ntp_card_background': popup,
+        },
+        'properties': {
+            'color_scheme': 'dark',
+            'content_color_scheme': 'dark',
+        },
+    }
+
+
+def main():
+    last = object()
+    idle = 0
+    while True:
+        try:
+            mtime = os.stat(COLORS).st_mtime
+        except OSError:
+            mtime = None
+        # Resend on change, and periodically as a heartbeat: the extension may
+        # attach its listener after our first message and lose it.
+        if mtime != last or idle >= 5:
+            last, idle = mtime, 0
+            try:
+                send({'theme': theme_for(load_colors())})
+            except Exception:
+                pass
+        else:
+            idle += 1
+        time.sleep(1)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (BrokenPipeError, KeyboardInterrupt):
+        pass

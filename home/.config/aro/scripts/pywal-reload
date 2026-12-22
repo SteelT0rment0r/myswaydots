@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Push the freshly generated pywal palette into already-running tools.
+#
+# Foot and other terminals read their config only at startup, so rewriting
+# colors-foot.ini alone does not recolor an open window. The pywal `sequences`
+# file contains standard OSC 4/10/11/12 escape codes; writing it to each
+# user-owned pseudo-terminal makes every terminal (and every TUI using the
+# 16 ANSI colors) update live, with no close/reopen.
+set -u
+
+CACHE="$HOME/.cache/wal"
+SEQ="$CACHE/sequences"
+STAMP="$CACHE/.live-reload"
+
+if [[ -s "$SEQ" ]]; then
+    for tty in /dev/pts/[0-9]*; do
+        [[ -e "$tty" && -w "$tty" ]] || continue
+        cat "$SEQ" >"$tty" 2>/dev/null || true
+    done
+fi
+
+# btop hot-reloads its config and theme on SIGUSR2 (same as Ctrl+R in-app).
+pkill -USR2 -x btop 2>/dev/null || true
+
+# Shell/nvim watchers compare this stamp and re-read the generated files.
+date +%s >"$STAMP" 2>/dev/null || true
+
+# Ask interactive zsh shells to repaint their prompt with the new palette.
+# Only plain interactive shells are signalled: USR1 terminates any zsh that
+# has not installed the TRAPUSR1 handler.
+for pid in $(ps -eo pid=,comm= | awk '$2 == "zsh" {print $1}'); do
+    [[ -r "/proc/$pid/cmdline" ]] || continue
+    mapfile -t args < <(tr '\0' '\n' <"/proc/$pid/cmdline" 2>/dev/null)
+    # every argument must be an option (no scripts / -c commands)
+    for arg in "${args[@]:1}"; do
+        [[ "$arg" == -* ]] || continue 2
+    done
+    kill -USR1 "$pid" 2>/dev/null || true
+done

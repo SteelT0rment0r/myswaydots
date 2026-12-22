@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Record desktop notifications into a history file for the rofi menu.
+
+Listens on the session bus (via dbus-monitor) for org.freedesktop.Notifications
+Notify calls and appends one sanitised line per notification to
+~/.local/state/notification-history:
+    <timestamp>\t<app>\t<summary>\t<body>
+"""
+
+import os
+import subprocess
+import time
+
+HIST = os.path.expanduser("~/.local/state/notification-history")
+MAX_ENTRIES = 200
+_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", '"': '"', "\\": "\\", "s": " "}
+
+
+def unescape(text):
+    out = []
+    i = 0
+    while i < len(text):
+        char = text[i]
+        if char == "\\" and i + 1 < len(text):
+            out.append(_ESCAPES.get(text[i + 1], text[i + 1]))
+            i += 2
+        else:
+            out.append(char)
+            i += 1
+    return "".join(out)
+
+
+def clean(text):
+    return " ".join(text.replace("\t", " ").split())
+
+
+def record(app, summary, body):
+    app, summary, body = clean(app), clean(summary), clean(body)
+    if not summary and not body:
+        return
+    key = f"{app}\t{summary}\t{body}"
+    try:
+        with open(HIST, "r", encoding="utf-8", errors="replace") as fh:
+            lines = fh.read().splitlines()
+    except FileNotFoundError:
+        lines = []
+    # A repeated notification moves to the top instead of piling up.
+    if lines and lines[-1].split("\t", 1)[-1] == key:
+        lines.pop()
+    lines.append(f"{int(time.time())}\t{key}")
+    with open(HIST, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines[-MAX_ENTRIES:]) + "\n")
+
+
+def flush(strings):
+    if len(strings) >= 4:
+        record(strings[0], strings[2], strings[3])
+
+
+def main():
+    os.makedirs(os.path.dirname(HIST), exist_ok=True)
+    proc = subprocess.Popen(
+        ["stdbuf", "-oL", "dbus-monitor", "--session",
+         "interface='org.freedesktop.Notifications',member='Notify'"],
+        stdout=subprocess.PIPE, text=True, bufsize=1,
+    )
+    strings = []
+    collecting = False
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        line = line.rstrip("\n")
+        indent = len(line) - len(line.lstrip(" "))
+        stripped = line.strip()
+        if indent == 0:
+            if collecting:
+                flush(strings)
+            collecting = "member=Notify" in line
+            strings = []
+            continue
+        if not collecting:
+            continue
+        # Top-level message arguments are indented by exactly three spaces.
+        if indent == 3 and stripped.startswith("string "):
+            raw = stripped[len("string "):]
+            if len(raw) >= 2 and raw[0] == '"' and raw[-1] == '"':
+                raw = raw[1:-1]
+            strings.append(unescape(raw))
+        elif indent == 3 and stripped.startswith("int32 "):
+            # The trailing expire-timeout is the last argument of Notify.
+            flush(strings)
+            collecting = False
+    if collecting:
+        flush(strings)
+
+
+if __name__ == "__main__":
+    main()

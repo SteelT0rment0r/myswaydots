@@ -1,0 +1,51 @@
+#!/bin/sh
+# Clipboard history menu (Mod+c).
+HIST="$HOME/.local/state/clipboard-history"
+THEME="$HOME/.config/rofi/clipboard.rasi"
+touch "$HIST" 2>/dev/null
+
+while :; do
+    total=$(wc -l < "$HIST")
+
+    list=$(mktemp) || exit 1
+    if [ "$total" -gt 0 ]; then
+        tac "$HIST" | while IFS= read -r enc; do
+            printf '%s' "$enc" | base64 -d 2>/dev/null | head -c 300 | tr '\n\t' '  '
+            echo
+        done > "$list"
+    else
+        printf '%s\n' "(clipboard history is empty)" > "$list"
+    fi
+
+    sel=$(rofi -dmenu -i -no-custom -p "Clipboard" \
+        -mesg "Enter: copy · Del: delete · Shift+Del: clear history" \
+        -theme "$THEME" \
+        -kb-custom-1 "Delete" -kb-custom-2 "Shift+Delete" \
+        -kb-delete-entry "Control+Shift+Delete" \
+        -kb-remove-char-forward "Control+d" \
+        -format 'i' < "$list")
+    rc=$?
+    rm -f "$list"
+
+    case "$rc" in
+        0)
+            case "$sel" in ''|*[!0-9]*) exit 0 ;; esac
+            if [ "$total" -gt 0 ]; then
+                line=$((total - sel))
+                sed -n "${line}p" "$HIST" | base64 -d 2>/dev/null | wl-copy
+            fi
+            exit 0 ;;
+        10)
+            case "$sel" in ''|*[!0-9]*) continue ;; esac
+            if [ "$total" -gt 0 ]; then
+                line=$((total - sel))
+                sed -i "${line}d" "$HIST"
+            fi
+            continue ;;
+        11)
+            : > "$HIST"
+            continue ;;
+        *)
+            exit 0 ;;
+    esac
+done

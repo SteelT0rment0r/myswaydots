@@ -1,0 +1,30 @@
+# Swaylock config — Simple-Aro sway port (isolated from XFCE)
+
+font=Maple Mono NF Bold
+font-size=14
+
+# Colors (static; pywal updates sway itself, not the lock screen)
+background=0d0f11ff
+foreground=ffefefff
+insidecolor=0d0f11cc
+insidevercolor=ffffffcc
+insidewrongcolor=ff7272cc
+linecolor=a59999ff
+ringcolor=ffffffcc
+ringvercolor=9bff7fff
+ringwrongcolor=ff7272ff
+keyhighlightcolor=ffffff33
+verifcolor=9bff7fff
+wrongcolor=ff7272ff
+timecolor=ffefefff
+datecolor=a59999ff
+layoutcolor=a59999ff
+separatorcolor=a59999ff
+
+# Behavior
+show-failed-attempts=true
+show-keyboard-layout=true
+indicator=true
+clock=true
+datestr=%A, %d %B
+timstr=%H:%M

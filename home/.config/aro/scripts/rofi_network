@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Sway port of Simple-Aro's network menu.
+# Original used networkmanager_dmenu (not in Void repos); this uses nmcli + rofi,
+# which are already installed, so the menu works without extra dependencies.
+set -u
+
+THEME="$HOME/.config/rofi/networkmenu.rasi"
+
+connections() {
+    nmcli -t -f NAME,TYPE connection show --active 2>/dev/null
+}
+
+list_all() {
+    nmcli -t -f NAME,TYPE connection show 2>/dev/null
+}
+
+choose() {
+    printf '%s\n' "$@" | rofi -dmenu -p 'Network' -theme "$THEME"
+}
+
+main() {
+    local action target
+    action="$(choose \
+        'Connect to WiFi' \
+        'Disconnect WiFi' \
+        'List saved networks' \
+        'Toggle WiFi' \
+        'Show status')" || return 0
+
+    case "$action" in
+        'Connect to WiFi')
+            mapfile -t aps < <(nmcli -t -f SSID device wifi list 2>/dev/null | sort -u | sed '/^$/d')
+            ((${#aps[@]})) || { notify-send 'Network' 'No WiFi networks found'; return 0; }
+            target="$(choose "${aps[@]}")" || return 0
+            if nmcli -t -f NAME connection show 2>/dev/null | grep -Fxq "$target"; then
+                nmcli connection up "$target" 2>/dev/null
+            else
+                nmcli device wifi connect "$target" 2>/dev/null
+            fi
+            ;;
+        'Disconnect WiFi')
+            mapfile -t active < <(connections | grep -i wireless | cut -d: -f1)
+            ((${#active[@]})) || { notify-send 'Network' 'No active WiFi connection'; return 0; }
+            target="$(choose "${active[@]}")" || return 0
+            nmcli connection down "$target" 2>/dev/null
+            ;;
+        'List saved networks')
+            mapfile -t saved < <(list_all | cut -d: -f1 | sort -u)
+            ((${#saved[@]})) || { notify-send 'Network' 'No saved networks'; return 0; }
+            choose "${saved[@]}" >/dev/null || true
+            ;;
+        'Toggle WiFi')
+            if [[ "$(nmcli -t -f WIFI radio status 2>/dev/null)" == 'on' ]]; then
+                nmcli radio wifi off
+            else
+                nmcli radio wifi on
+            fi
+            ;;
+        'Show status')
+            notify-send 'Network' "$(nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null | tr '\n' ' ')"
+            ;;
+    esac
+}
+
+main

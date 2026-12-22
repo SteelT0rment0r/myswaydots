@@ -1,0 +1,9 @@
+#!/bin/sh
+# Print the waybar notification widget state as JSON.
+bell=$(printf '\363\260\202\236')   # U+F009E ringing bell
+bell_off=$(printf '\357\203\263')   # U+F0F3 plain bell
+if makoctl mode 2>/dev/null | grep -qx 'do-not-disturb'; then
+    printf '{"text":"%s","class":"muted","tooltip":"Notifications muted"}' "$bell_off"
+else
+    printf '{"text":"%s","class":"unmuted","tooltip":"Notifications"}' "$bell"
+fi

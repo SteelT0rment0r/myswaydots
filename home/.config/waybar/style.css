@@ -1,0 +1,329 @@
+/** ********** Import Colors ********** **/
+@import "colors.css";
+
+/** ********** Fonts ********/
+* {
+    /* Bold Maple Mono NF (Nerd Font glyphs included) */
+    font-family: "Maple Mono NF";
+    font-size: 13px;
+    font-weight: 800;
+    min-height: 0;
+}
+
+/** ********** Waybar Window ********** **/
+window#waybar {
+    background-color: @background;
+    color: @background;
+    border: 0px solid @blue;
+    transition-property: background-color;
+    transition-duration: .5s;
+}
+
+window#waybar.hidden {
+    opacity: 0.8;
+}
+
+/** ********** Battery ********** **/
+@keyframes blink {
+    to {
+        color: @background-alt;
+    }
+}
+
+#battery.critical:not(.charging) {
+    color: @red;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+/** ********** Workspaces ********** **/
+#workspaces {
+    background: transparent;
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+#workspaces button {
+    background-color: transparent;
+    /* Same short pipe the module wrapper draws between modules */
+    background-image: linear-gradient(@selected, @selected);
+    background-size: 2px 17px;
+    background-position: left 10px;
+    background-repeat: no-repeat;
+    color: @foreground;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0 8px;
+    min-width: 0;
+}
+
+/* Outer pipes come from the module wrapper, so no leading pipe here */
+#workspaces button:first-child {
+    background-image: none;
+}
+
+/* One short, 2px-thick pipe between neighboring modules */
+.modules-left > widget,
+.modules-center > widget,
+.modules-right > widget {
+    background-image: linear-gradient(@selected, @selected);
+    background-size: 2px 17px;
+    background-position: left 10px;
+    background-repeat: no-repeat;
+}
+
+/* Closing pipe at the end of each module group */
+.modules-left > widget:last-child,
+.modules-center > widget:last-child,
+.modules-right > widget:last-child {
+    background-image: linear-gradient(@selected, @selected), linear-gradient(@selected, @selected);
+    background-size: 2px 17px, 2px 17px;
+    background-position: left 10px, right 10px;
+    background-repeat: no-repeat, no-repeat;
+}
+
+/* Inactive workspaces */
+#workspaces button.persistent,
+#workspaces button.empty {
+    color: @foreground;
+}
+
+/* Focused/current workspace: number stays, only color differs */
+#workspaces button.focused,
+#workspaces button.active {
+    color: @cyan;
+}
+
+/* Hover does not create a box */
+#workspaces button:hover {
+    background-color: transparent;
+    color: @cyan;
+    border: none;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+/* Keep urgent workspaces visually distinct */
+#workspaces button.urgent {
+    background-color: @red;
+    color: @background;
+    border: none;
+}
+
+/* If workspaces is the leftmost module */
+.modules-left > widget:first-child > #workspaces {
+    margin-left: 0;
+}
+
+/* If workspaces is the rightmost module */
+.modules-right > widget:last-child > #workspaces {
+    margin-right: 0;
+}
+
+/** ********** Mode ********** **/
+#mode {
+    background-color: transparent;
+    color: @selected;
+    font-weight: bold;
+}
+
+/** ********** Window ********** **/
+#window {
+    background-color: transparent;
+    color: @foreground;
+}
+
+window#waybar.empty #window {
+    background-color: transparent;
+}
+
+/** ********** Tray ********** **/
+#tray {
+    background-color: transparent;
+    border-radius: 8px 0 0 0;
+    padding: 2px 8px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+}
+
+/** ********** MPD ********** **/
+#mpd,
+#mpd.paused,
+#mpd.disconnected,
+#mpd.stopped {
+    background-color: transparent;
+    color: @red;
+}
+
+#mpd.playing {
+    background-color: transparent;
+    color: @foreground;
+}
+
+/** ********** Media (MPRIS) ********** **/
+#mpris {
+    background-color: transparent;
+    color: @foreground;
+}
+
+#mpris.paused {
+    color: @foreground;
+}
+
+#mpris.playing {
+    color: @foreground;
+}
+
+/** ********** Notifications ********** **/
+#custom-notifications {
+    background-color: transparent;
+    color: @foreground;
+}
+
+#custom-notifications.muted {
+    color: @red;
+}
+
+/** ********** Pulseaudio ********** **/
+#pulseaudio {
+    background-color: @cyan;
+    background-image: none;
+    color: @background;
+    border-radius: 0 8px 8px 0;
+    margin: 0;
+    padding: 2px 8px;
+}
+
+#pulseaudio.bluetooth {
+}
+
+#pulseaudio.muted {
+    color: @red;
+}
+
+/** ********** Volume Slider **********/
+#pulseaudio-slider {
+    background: transparent;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    margin: 0;
+    padding: 2px 8px;
+    min-width: 90px;
+    outline: none;
+}
+
+#pulseaudio-slider trough {
+    min-width: 90px;
+    min-height: 5px;
+    border: none;
+    border-radius: 0;
+    background-color: @background-alt;
+    box-shadow: none;
+    outline: none;
+}
+
+#pulseaudio-slider highlight {
+    min-height: 5px;
+    border: none;
+    border-radius: 0;
+    background-color: @selected;
+    box-shadow: none;
+    outline: none;
+}
+
+#pulseaudio-slider slider {
+    min-width: 9px;
+    min-height: 9px;
+    margin: -2px;
+    border: none;
+    border-radius: 0;
+    background-image: none;
+    background-color: @selected;
+    box-shadow: none;
+    outline: none;
+}
+
+#pulseaudio-slider.muted {
+    background: transparent;
+    background-color: transparent;
+}
+
+#pulseaudio-slider.muted highlight {
+    background-color: transparent;
+}
+
+/** ********** Network ********** **/
+#network.disconnected,
+#network.disabled {
+    color: @red;
+}
+
+/** ********** Bluetooth ********** **/
+#bluetooth.disabled,
+#bluetooth.off {
+    color: @red;
+}
+
+/** ********** Custom ********** **/
+#custom-themes {
+    background-color: transparent;
+    color: @selected;
+}
+
+/** ********** Common style **********/
+#backlight,
+#battery,
+#clock,
+#pulseaudio,
+#network,
+#bluetooth {
+    background-color: transparent;
+    color: @foreground;
+    padding: 2px 4px;
+    margin-left: 0px;
+}
+
+#backlight,
+#battery,
+#clock,
+#mode,
+#window,
+#mpd,
+#mpris,
+#custom-notifications,
+#pulseaudio,
+#network,
+#bluetooth,
+#custom-themes {
+    margin: 0;
+    padding: 2px 8px;
+}
+
+/* Backlight glyph needs a larger, evenly aligned icon */
+#backlight {
+    font-size: 13px;
+    padding: 2px 5px; /* nudge to center icon within pipe */
+}
+
+/* Slightly larger disconnected/off bluetooth glyph */
+#bluetooth {
+    font-size: 17px;
+}
+
+
+
+

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Toggle between tabbed and manual (split) layout and notify.
+set -u
+
+# Find the nearest layout around the focused window. A window itself has layout
+# "none", so walk up its ancestors instead of trusting the workspace layout.
+layout=$(swaymsg -t get_tree | python3 -c '
+import json, sys
+
+root = json.load(sys.stdin)
+chain = []
+
+def walk(node, ancestors):
+    here = ancestors
+    if node.get("layout") not in (None, "none"):
+        here = [node["layout"]] + ancestors
+    if node.get("focused"):
+        chain.extend(here)
+        return True
+    for key in ("nodes", "floating_nodes"):
+        for child in node.get(key, []):
+            if walk(child, here):
+                return True
+    return False
+
+walk(root, [])
+for value in chain:
+    if value in ("tabbed", "stacked", "splith", "splitv"):
+        print(value)
+        break
+else:
+    print("splith")
+' 2>/dev/null)
+
+case "$layout" in
+    tabbed|stacked)
+        swaymsg layout splith >/dev/null 2>&1
+        notify-send -u low "Layout" "Manual (split)" >/dev/null 2>&1 || true
+        ;;
+    *)
+        swaymsg layout tabbed >/dev/null 2>&1
+        notify-send -u low "Layout" "Tabbed" >/dev/null 2>&1 || true
+        ;;
+esac

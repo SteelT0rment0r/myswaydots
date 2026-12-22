@@ -1,0 +1,104 @@
+# Sway config — Simple-Aro rice
+# Colors below are rewritten in place by ~/.config/aro/scripts/pywal-wallpaper.
+
+set $mod Mod4
+set $term kitty --config ~/.config/kitty/kitty.conf
+set $menu rofi -show drun -theme ~/.config/rofi/launcher.rasi
+set $scripts ~/.config/aro/scripts
+
+# --- look -------------------------------------------------------
+font "Maple Mono NF Bold 10"
+gaps inner 8
+gaps outer 0
+default_border pixel 2
+hide_edge_borders smart
+focus_wrapping yes
+
+# --- pywal palette (rewritten by pywal-wallpaper) ----------------
+client.focused           #ffffff #0d0f11 #ffefef #ffffff #ffffff
+client.focused_inactive  #a59999 #0d0f11 #ffefef #a59999 #a59999
+client.unfocused         #a59999 #0d0f11 #ffefef #a59999 #a59999
+client.urgent            #ff7272 #0d0f11 #ffefef #ff7272 #ff7272
+client.background        #0d0f11
+
+# --- output -----------------------------------------------------
+output * bg #0d0f11 solid_color
+
+# --- input ------------------------------------------------------
+input type:keyboard xkb_layout "tr"
+
+# --- autostart --------------------------------------------------
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR DISPLAY 2>/dev/null || dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR
+exec mpd
+exec $scripts/pywal-wallpaper
+exec $scripts/notifications
+exec $scripts/notification-capture
+exec $scripts/clipboard-capture
+
+# --- programs / rofi menus --------------------------------------
+bindsym $mod+Return      exec $term
+bindsym $mod+d           exec $menu
+bindsym $mod+e           exec sh -c 'command -v dolphin >/dev/null && env QT_QPA_PLATFORMTHEME=KDE dolphin || thunar'
+bindsym $mod+v           exec $scripts/rofi_notifications
+bindsym $mod+c           exec $scripts/rofi_clipboard
+bindsym $mod+x           exec $scripts/rofi_powermenu
+bindsym $mod+n           exec $scripts/rofi_network
+bindsym $mod+b           exec $scripts/rofi_bluetooth
+bindsym $mod+Shift+s     exec $scripts/rofi_screenshot
+bindsym $mod+p           exec $scripts/rofi_powerprofile
+bindsym $mod+w           exec $scripts/wallpaper-picker
+
+# --- window management ------------------------------------------
+bindsym $mod+f           fullscreen toggle
+bindsym $mod+q           kill
+bindsym $mod+Shift+e     exec swaymsg exit
+bindsym $mod+Shift+c     reload
+bindsym $mod+space       floating toggle
+bindsym $mod+f           fullscreen toggle
+bindsym $mod+Shift+m     move scratchpad
+bindsym $mod+m           scratchpad show
+bindsym $mod+s           split h
+bindsym $mod+Tab         focus next
+bindsym $mod+Shift+Tab   focus prev
+bindsym $mod+bracketleft focus prev
+bindsym $mod+bracketright focus next
+
+# --- focus / move / resize --------------------------------------
+bindsym $mod+h            focus left
+bindsym $mod+j            focus down
+bindsym $mod+k            focus up
+bindsym $mod+l            focus right
+bindsym $mod+Shift+h      move left
+bindsym $mod+Shift+j      move down
+bindsym $mod+Shift+k      move up
+bindsym $mod+Shift+l      move right
+bindsym $mod+Ctrl+h       resize shrink width 10 px
+bindsym $mod+Ctrl+j       resize grow height 10 px
+bindsym $mod+Ctrl+k       resize shrink height 10 px
+bindsym $mod+Ctrl+l       resize grow width 10 px
+
+# --- workspaces -------------------------------------------------
+bindsym $mod+1 workspace 1
+bindsym $mod+2 workspace 2
+bindsym $mod+3 workspace 3
+bindsym $mod+4 workspace 4
+bindsym $mod+5 workspace 5
+bindsym $mod+6 workspace 6
+bindsym $mod+7 workspace 7
+bindsym $mod+8 workspace 8
+
+bindsym $mod+Shift+1 move container to workspace 1
+bindsym $mod+Shift+2 move container to workspace 2
+bindsym $mod+Shift+3 move container to workspace 3
+bindsym $mod+Shift+4 move container to workspace 4
+bindsym $mod+Shift+5 move container to workspace 5
+bindsym $mod+Shift+6 move container to workspace 6
+bindsym $mod+Shift+7 move container to workspace 7
+bindsym $mod+Shift+8 move container to workspace 8
+
+# --- rules ------------------------------------------------------
+for_window [class="mpv"] floating enable
+for_window [class="pavucontrol"] floating enable
+for_window [class="blueman"] floating enable
+for_window [window_role="pop-up"] floating enable
+for_window [title="Picture-in-Picture"] floating enable

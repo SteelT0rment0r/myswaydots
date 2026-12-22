@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# Sway port of Simple-Aro's pywal wallpaper loop.
+# Watches a state file, sets swaybg, generates isolated pywal colors,
+# recolors sway, and reloads kitty/waybar. Does not touch XFCE configs.
+set -u
+
+# Force isolation even if this script is started outside the Sway launcher.
+# Pywal reads PYWAL_CACHE_DIR at import time, so it must be exported early.
+STATE_DIR="$HOME/.local/state"
+STATE="$STATE_DIR/wallpaper"
+CACHE="$HOME/.cache/wal"
+export XDG_CACHE_HOME="$HOME/.cache"
+export PYWAL_CACHE_DIR="$CACHE"
+SCRIPTS="$HOME/.config/aro/scripts"
+SWAY_CONFIG="$HOME/.config/sway/config"
+
+mkdir -p "$STATE_DIR" "$CACHE"
+touch "$STATE"
+
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/pywal-wallpaper.lock"
+exec 9>"$LOCK"
+if ! flock -n 9; then
+    echo "pywal-wallpaper already running" >&2
+    exit 0
+fi
+
+apply_wallpaper() {
+    local wallpaper
+    wallpaper="$(sed -n 's/^wallpaper[[:space:]]*=[[:space:]]*//p' "$STATE" | tail -1)"
+
+    [[ -n "$wallpaper" && -f "$wallpaper" ]] || return 0
+
+    echo "pywal: $wallpaper"
+
+    # -n/-s/-e/-t keep pywal from touching the wallpaper, terminals, GTK/Xresources, sway or TTYs.
+    wal -i "$wallpaper" -q -n -s -e -t || echo "pywal: wal failed" >&2
+    "$SCRIPTS/generate-colors"
+    # Recolor already-open terminals/TUIs (foot only reads its config at start).
+    "$SCRIPTS/pywal-reload"
+
+    # Put the image in the Sway config so `swaymsg reload` owns swaybg.
+    # Spawning swaybg manually used to be replaced by the solid-color `output bg`
+    # line on reload, which made the wallpaper disappear right after applying.
+    python3 - "$wallpaper" "$CACHE/colors" "$SWAY_CONFIG" <<'PY'
+import sys
+from pathlib import Path
+
+wallpaper, palette, config = map(Path, sys.argv[1:4])
+fallback = ["#0d0f11", "#ff7272", "#9bff7f", "#ffe372", "#f2f2f2", "#767676",
+            "#ffffff", "#ffefef", "#a59999", "#ff9f9f", "#b9ffa5", "#ffeda5",
+            "#ffffff", "#ffffff", "#ffffff", "#c2c3c3"]
+text = config.read_text() if config.exists() else ""
+# Don't destroy a broken/empty config.
+if len(text.strip()) < 50:
+    raise SystemExit(0)
+colors = [line.strip() for line in palette.read_text().splitlines()
+          if line.strip().startswith("#")] if palette.exists() else []
+colors = (colors + fallback)[:16]
+bg, fg, accent, muted = colors[0], colors[15], colors[6], colors[8]
+# Window borders use the same accent as the rofi window borders (@selected
+# in ~/.config/rofi/shared/colors.rasi, generated from colors[4]).
+border = colors[4]
+urgent = colors[1]
+
+replacements = {
+    # Unfocused borders match the waybar background (both are colors[0]).
+    "client.focused": f"{border} {bg} {fg} {border} {border}",
+    "client.focused_inactive": f"{bg} {bg} {muted} {bg} {bg}",
+    "client.unfocused": f"{bg} {bg} {muted} {bg} {bg}",
+    "client.urgent": f"{urgent} {bg} {fg} {urgent} {urgent}",
+    "client.background": bg,
+}
+lines = text.splitlines()
+bg_line = 'output * bg "%s" fill' % wallpaper
+for i, line in enumerate(lines):
+    if line.startswith("output * bg "):
+        lines[i] = bg_line
+        break
+else:
+    lines.append(bg_line)
+for i, line in enumerate(lines):
+    for key, value in replacements.items():
+        if line.startswith(key + " "):
+            lines[i] = f"{key} {value}"
+config.write_text("\n".join(lines) + "\n")
+PY
+
+    # Refresh browser theme with new pywal colors
+    python3 - "$HOME" "$wallpaper" <<'PYBROWSER'
+import json, os, sys
+home, wallpaper = sys.argv[1], sys.argv[2]
+cache = os.path.join(home, '.cache', 'wal')
+with open(os.path.join(cache, 'colors.json')) as f:
+    c = json.load(f).get('colors', {})
+bg, fg = c.get('color0', '#0E0F15'), c.get('color7', '#bbbece')
+alt = c.get('color8', '#828590')
+ac, rd = c.get('color4', '#877988'), c.get('color1', '#385B8C')
+cy, mg = c.get('color6', '#7397C7'), c.get('color5', '#7988A8')
+
+css = f"""/* Pywal LibreWolf chrome - generated, do not edit */
+#navigator-toolbox, #titlebar, #TabsToolbar, #nav-bar, #PersonalToolbar,
+#sidebar-box, #sidebar-header, findbar, .notificationbox-stack {{
+  background-color: {bg} !important;
+  color: {fg} !important;
+  border-color: {bg} !important;
+}}
+#TabsToolbar .tabbrowser-tab {{ color: {fg} !important; }}
+#TabsToolbar .tabbrowser-tab .tab-background {{ background: transparent !important; border: none !important; }}
+#TabsToolbar .tabbrowser-tab[selected] .tab-background {{ background: {ac} !important; }}
+#TabsToolbar .tabbrowser-tab[selected] .tab-label {{ color: {bg} !important; font-weight: 700 !important; }}
+#TabsToolbar .tab-close-button {{ color: {fg} !important; fill: {fg} !important; }}
+#urlbar-background {{ background: {alt} !important; border: 1px solid {ac} !important; box-shadow: none !important; }}
+#urlbar, #urlbar-input {{ color: {fg} !important; }}
+#urlbar-input::placeholder {{ color: {alt} !important; }}
+toolbarbutton, .toolbarbutton-icon, .toolbarbutton-text, .toolbarbutton-badge {{
+  color: {fg} !important; fill: {fg} !important;
+}}
+toolbarbutton:hover {{ background: {ac} !important; }}
+menupopup, panel {{
+  --panel-background: {alt} !important; --panel-color: {fg} !important;
+  --panel-separator-color: {ac} !important;
+}}
+menuitem, menu {{ color: {fg} !important; }}
+menuitem:hover, menu:hover {{ background: {ac} !important; color: {bg} !important; }}
+#statuspanel-label {{ background: {alt} !important; color: {fg} !important; border-color: {ac} !important; }}
+::selection {{ background: {ac} !important; color: {bg} !important; }}
+/* Square every corner */
+*, *::before, *::after,
+#urlbar, #urlbar-background, #searchbar, .tabbrowser-tab, .tab-icon-image,
+toolbarbutton, .toolbarbutton-icon, menupopup, panel {{ border-radius: 0 !important; }}
+"""
+with open(os.path.join(cache, 'browser.css'), 'w') as f:
+    f.write(css)
+
+# Keep the pywalfox color source in sync in case the extension is used manually
+wal_dir = os.path.join(home, '.cache', 'wal')
+os.makedirs(wal_dir, exist_ok=True)
+with open(os.path.join(wal_dir, 'colors.json'), 'w') as f:
+    json.dump({'wallpaper': wallpaper, 'alpha': '100',
+               'special': {'background': bg, 'foreground': fg, 'cursor': fg},
+               'colors': c}, f)
+PYBROWSER
+    swaymsg reload >/dev/null 2>&1 || true
+
+    local sock
+    for sock in /tmp/kitty-*; do
+        [[ -S "$sock" ]] || continue
+        env KITTY_LISTEN_ON="unix:$sock" kitty @ load-config >/dev/null 2>&1 || true
+    done
+
+    pkill -x waybar 2>/dev/null || true
+    # Close the flock fd in the child; otherwise Waybar keeps the watcher lock
+    # forever and future watchers exit with "already running".
+    waybar --config "$HOME/.config/waybar/config" \
+           --style "$HOME/.config/waybar/style.css" >/dev/null 2>&1 9>&- &
+}
+
+apply_wallpaper
+
+if command -v inotifywait >/dev/null 2>&1; then
+    while inotifywait -q -e close_write,move,create "$STATE" >/dev/null 2>&1 9>&-; do
+        apply_wallpaper
+    done
+else
+    echo "pywal: inotifywait missing; polling $STATE every 2s" >&2
+    previous=""
+    while true; do
+        current="$(cat "$STATE" 2>/dev/null)"
+        if [[ "$current" != "$previous" ]]; then
+            previous="$current"
+            apply_wallpaper
+        fi
+        sleep 2
+    done
+fi

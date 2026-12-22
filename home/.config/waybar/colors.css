@@ -1,0 +1,25 @@
+@define-color background #181818;
+@define-color foreground #e5dac7;
+@define-color cursor #e5dac7;
+
+@define-color background-alt #181818;
+
+@define-color black #181818;
+@define-color red #978A75;
+@define-color green #A3947C;
+@define-color yellow #AC9C83;
+@define-color blue #B7A68A;
+@define-color magenta #C8B595;
+@define-color cyan #D7C29E;
+@define-color white #e5dac7;
+
+@define-color bright-black #a0988b;
+@define-color bright-red #978A75;
+@define-color bright-green #A3947C;
+@define-color bright-yellow #AC9C83;
+@define-color bright-blue #B7A68A;
+@define-color bright-magenta #C8B595;
+@define-color bright-cyan #D7C29E;
+@define-color bright-white #e5dac7;
+
+@define-color selected #B7A68A;

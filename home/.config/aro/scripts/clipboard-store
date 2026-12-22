@@ -1,0 +1,16 @@
+#!/bin/sh
+# Store clipboard text (stdin) as one base64 line in the clipboard history.
+HIST="$HOME/.local/state/clipboard-history"
+MAX=200
+
+mkdir -p "$(dirname "$HIST")"
+content=$(cat)
+[ -n "$content" ] || exit 0
+enc=$(printf '%s' "$content" | base64 -w0)
+[ -n "$enc" ] || exit 0
+
+tmp=$(mktemp) || exit 0
+{
+    [ -f "$HIST" ] && grep -vxF "$enc" "$HIST"
+    printf '%s\n' "$enc"
+} | tail -n "$MAX" > "$tmp" && mv "$tmp" "$HIST"

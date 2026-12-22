@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Sway replacement for the repo's hyprlock launcher.
+set -u
+
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+CONFIG="$HOME/.config/swaylock/config"
+
+args=(-f -c "$CONFIG")
+wallpaper="$(sed -n 's/^wallpaper[[:space:]]*=[[:space:]]*//p' "$STATE" | tail -1)"
+if [[ -n "$wallpaper" && -f "$wallpaper" ]]; then
+    args+=(-i "$wallpaper")
+fi
+
+exec swaylock "${args[@]}"

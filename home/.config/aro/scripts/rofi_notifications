@@ -1,0 +1,57 @@
+#!/bin/sh
+# Notification history menu (Mod+v).
+HIST="$HOME/.local/state/notification-history"
+THEME="$HOME/.config/rofi/notification.rasi"
+touch "$HIST" 2>/dev/null
+
+muted() { makoctl mode 2>/dev/null | grep -qx 'do-not-disturb'; }
+
+while :; do
+    total=$(wc -l < "$HIST")
+    if muted; then
+        mute_label="   Unmute notifications"
+    else
+        mute_label="   Mute notifications"
+    fi
+
+    list=$(mktemp) || exit 1
+    printf '%s\n' "$mute_label" > "$list"
+    if [ "$total" -gt 0 ]; then
+        tac "$HIST" | awk -F '\t' '{
+            msg = $3
+            if ($4 != "") msg = msg " - " $4
+            printf "[%s] %s\n", $2, msg
+        }' >> "$list"
+    fi
+
+    sel=$(rofi -dmenu -i -no-custom -p "Notifications" \
+        -mesg "Enter: select · Del: delete · Shift+Del: clear history" \
+        -theme "$THEME" \
+        -kb-custom-1 "Delete" -kb-custom-2 "Shift+Delete" \
+        -kb-delete-entry "Control+Shift+Delete" \
+        -kb-remove-char-forward "Control+d" \
+        -format 'i' < "$list")
+    rc=$?
+    rm -f "$list"
+
+    case "$rc" in
+        0)
+            if [ "$sel" = "0" ]; then
+                makoctl mode -t do-not-disturb
+                continue
+            fi
+            exit 0 ;;
+        10)
+            case "$sel" in ''|*[!0-9]*) continue ;; esac
+            if [ "$sel" != "0" ] && [ "$total" -gt 0 ]; then
+                line=$((total - sel + 1))
+                sed -i "${line}d" "$HIST"
+            fi
+            continue ;;
+        11)
+            : > "$HIST"
+            continue ;;
+        *)
+            exit 0 ;;
+    esac
+done

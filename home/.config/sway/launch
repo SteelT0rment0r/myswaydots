@@ -1,0 +1,23 @@
+#!/bin/sh
+# Launch Sway with the Simple-Aro rice.
+
+export XDG_CURRENT_DESKTOP=sway
+export XDG_SESSION_DESKTOP=sway
+export DESKTOP_SESSION=sway
+export XKB_DEFAULT_LAYOUT=tr
+
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
+
+mkdir -p "$HOME/.local/state" "$HOME/.cache/wal"
+
+CONF="$HOME/.config/sway/config"
+DEFAULT="$HOME/.config/sway/config.default"
+# Guard against accidental truncation (this caused a black-screen/no-binds session).
+if [ ! -s "$CONF" ] && [ -s "$DEFAULT" ]; then
+    cp -f "$DEFAULT" "$CONF"
+fi
+
+LOG="$HOME/.local/state/sway-session.log"
+exec dbus-run-session -- /usr/bin/sway \
+    --unsupported-gpu \
+    -c "$CONF" "$@" >>"$LOG" 2>&1

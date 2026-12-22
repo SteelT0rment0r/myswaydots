@@ -1,0 +1,10 @@
+
+#!/usr/bin/env fish
+
+set wallpaper_state ~/.local/state/wallpaper
+
+mkdir -p (dirname "$wallpaper_state")
+touch "$wallpaper_state"
+
+exec ~/.config/aro/scripts/pywal-wallpaper
+

@@ -1,0 +1,110 @@
+# Sway config — Simple-Aro rice
+# Colors below are rewritten in place by ~/.config/aro/scripts/pywal-wallpaper.
+
+set $mod Mod4
+set $term foot
+set $menu rofi -show drun -theme ~/.config/rofi/launcher.rasi
+set $scripts ~/.config/aro/scripts
+
+# --- look -------------------------------------------------------
+font "Maple Mono NF Bold 10"
+gaps inner 4
+gaps outer 2
+# Title bars on every layout with a 1px border (tabbed already draws tabs).
+default_border pixel 2
+# hide_edge_borders --i3 smart_no_gaps
+focus_wrapping yes
+# Mod + left-drag moves windows, Mod + right-drag resizes (including tiled).
+floating_modifier $mod normal
+tiling_drag enable
+# pavucontrol always opens as a floating window.
+for_window [app_id="org.pulseaudio.pavucontrol"] floating enable, move position center
+# the wiremix mixer from the bar opens as a floating terminal
+for_window [app_id="wiremix"] move scratchpad, scratchpad show, resize set 900 600, move position center
+bindsym $mod+m exec swaymsg '[app_id="wiremix"] scratchpad show' || foot -a wiremix -e wiremix
+
+# --- pywal palette (rewritten by pywal-wallpaper) ----------------
+client.focused #B7A68A #181818 #e5dac7 #B7A68A #B7A68A
+client.focused_inactive #181818 #181818 #a0988b #181818 #181818
+client.unfocused #181818 #181818 #a0988b #181818 #181818
+client.urgent #978A75 #181818 #e5dac7 #978A75 #978A75
+client.background #181818
+
+# --- output -----------------------------------------------------
+output * bg "~/Pictures/Wallpapers/voidgruv.png" fill
+
+# --- input ------------------------------------------------------
+input type:keyboard xkb_layout "tr"
+
+input type:touchpad {
+    natural_scroll enabled
+    tap enabled
+    tap_button_map lrm
+}
+
+# --- autostart --------------------------------------------------
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR DISPLAY 2>/dev/null || dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR
+exec mpd
+exec $scripts/pywal-wallpaper
+exec $scripts/notifications
+exec pipewire
+exec $scripts/notification-capture
+exec $scripts/clipboard-capture
+
+# --- programs / rofi menus --------------------------------------
+bindsym $mod+Return      exec $term
+bindsym $mod+d           exec $menu
+bindsym $mod+z           exec librewolf
+bindsym $mod+e           exec sh -c 'command -v dolphin >/dev/null && env QT_QPA_PLATFORMTHEME=KDE dolphin || thunar'
+bindsym $mod+Shift+f     exec foot -e yazi
+bindsym $mod+v           exec $scripts/rofi_notifications
+bindsym $mod+c           exec $scripts/rofi_clipboard
+bindsym $mod+x           exec $scripts/rofi_powermenu
+bindsym $mod+n           exec $scripts/rofi_network
+bindsym $mod+b           exec $scripts/rofi_bluetooth
+bindsym $mod+Shift+s     exec $scripts/rofi_screenshot
+bindsym $mod+p           exec $scripts/rofi_powerprofile
+bindsym $mod+w exec /usr/bin/bash $scripts/wallpaper-picker
+
+# --- window management ------------------------------------------
+bindsym $mod+f           fullscreen toggle
+bindsym $mod+q           kill
+bindsym $mod+Shift+e     exec swaymsg exit
+bindsym $mod+Shift+c     reload
+
+# --- focus / move / resize --------------------------------------
+bindsym $mod+left         focus left
+bindsym $mod+down         focus down
+bindsym $mod+up           focus up
+bindsym $mod+right        focus right
+bindsym $mod+l            exec $scripts/layout-toggle
+bindsym $mod+Shift+left   move left
+bindsym $mod+Shift+down   move down
+bindsym $mod+Shift+up     move up
+bindsym $mod+Shift+right  move right
+bindsym $mod+Ctrl+h       resize shrink width 10 px
+bindsym $mod+Ctrl+j       resize grow height 10 px
+bindsym $mod+Ctrl+k       resize shrink height 10 px
+bindsym $mod+Ctrl+l       resize grow width 10 px
+
+# --- workspaces -------------------------------------------------
+bindsym $mod+1 workspace 1
+bindsym $mod+2 workspace 2
+bindsym $mod+3 workspace 3
+bindsym $mod+4 workspace 4
+bindsym $mod+5 workspace 5
+bindsym $mod+6 workspace 6
+bindsym $mod+7 workspace 7
+bindsym $mod+8 workspace 8
+
+bindsym $mod+Shift+1 move container to workspace 1
+bindsym $mod+Shift+2 move container to workspace 2
+bindsym $mod+Shift+3 move container to workspace 3
+bindsym $mod+Shift+4 move container to workspace 4
+bindsym $mod+Shift+5 move container to workspace 5
+bindsym $mod+Shift+6 move container to workspace 6
+bindsym $mod+Shift+7 move container to workspace 7
+bindsym $mod+Shift+8 move container to workspace 8
+
+# --- floating: Mod+Space floats and resizes any focused window to 708x474 ---
+bindsym $mod+space floating toggle, resize set 708 474, floating position center
