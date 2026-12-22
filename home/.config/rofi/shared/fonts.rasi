@@ -1,4 +1,4 @@
-/* Shared font for Simple-Aro rofi menus */
+/* Shared font for rofi menus */
 * {
     font: "Maple Mono NF Bold 10";
 }

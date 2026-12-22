@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
-DIR="$HOME/.config/aro"
+DIR="$HOME/.config/sway"
 RASI="$HOME/.config/rofi/powermenu.rasi"
 CNFR="$HOME/.config/rofi/confirm.rasi"
 
-prompt="$(hostname) (${DESKTOP_SESSION:-aro})"
+prompt="$(hostname) (${DESKTOP_SESSION:-sway})"
 mesg="$(uptime -p | sed 's/^up //')"
 
 option_1='Lock'

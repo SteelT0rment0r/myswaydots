@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Simple-Aro sway color files inside the isolated pywal cache.
+"""Generate sway color files inside the pywal cache.
 
 Pywal writes its raw palette to PYWAL_CACHE_DIR. This script renders the
 repo's templates and kitty/nvim colors from that palette without touching

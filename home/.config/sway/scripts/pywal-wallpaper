@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sway port of Simple-Aro's pywal wallpaper loop.
+# Pywal wallpaper loop for Sway.
 # Watches a state file, sets swaybg, generates isolated pywal colors,
 # recolors sway, and reloads kitty/waybar. Does not touch XFCE configs.
 set -u
@@ -11,7 +11,7 @@ STATE="$STATE_DIR/wallpaper"
 CACHE="$HOME/.cache/wal"
 export XDG_CACHE_HOME="$HOME/.cache"
 export PYWAL_CACHE_DIR="$CACHE"
-SCRIPTS="$HOME/.config/aro/scripts"
+SCRIPTS="$HOME/.config/sway/scripts"
 SWAY_CONFIG="$HOME/.config/sway/config"
 
 mkdir -p "$STATE_DIR" "$CACHE"

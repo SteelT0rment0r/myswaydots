@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sway port of Simple-Aro's network menu.
+# Network menu for Sway.
 # Original used networkmanager_dmenu (not in Void repos); this uses nmcli + rofi,
 # which are already installed, so the menu works without extra dependencies.
 set -u

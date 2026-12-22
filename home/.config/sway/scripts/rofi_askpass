@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Import Current Theme
-DIR="$HOME/.config/aro"
+DIR="$HOME/.config/sway"
 RASI="$HOME/.config/rofi/askpass.rasi"
 
 # Rofi text dialog to get password

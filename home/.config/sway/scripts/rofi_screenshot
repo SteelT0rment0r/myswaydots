@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-DIR="$HOME/.config/aro"
+DIR="$HOME/.config/sway"
 RASI="$HOME/.config/rofi/screenshot.rasi"
 
 prompt='Screenshot / Recording'

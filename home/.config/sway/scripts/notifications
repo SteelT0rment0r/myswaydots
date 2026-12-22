@@ -4,6 +4,6 @@
 ##
 ## Mako -----------------------------------------------------
 
-CONFIG="$HOME/.config/aro/mako/config"
+CONFIG="$HOME/.config/sway/mako/config"
 
 exec mako --config ${CONFIG}

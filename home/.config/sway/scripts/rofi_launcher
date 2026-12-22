@@ -3,7 +3,7 @@
 ## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
 
 # Import Current Theme
-DIR="$HOME/.config/aro"
+DIR="$HOME/.config/sway"
 RASI="$HOME/.config/rofi/launcher.rasi"
 
 # Run

@@ -1,10 +1,10 @@
-# Sway config — Simple-Aro rice
-# Colors below are rewritten in place by ~/.config/aro/scripts/pywal-wallpaper.
+# Sway config
+# Colors below are rewritten in place by ~/.config/sway/scripts/pywal-wallpaper.
 
 set $mod Mod4
 set $term kitty --config ~/.config/kitty/kitty.conf
 set $menu rofi -show drun -theme ~/.config/rofi/launcher.rasi
-set $scripts ~/.config/aro/scripts
+set $scripts ~/.config/sway/scripts
 
 # --- look -------------------------------------------------------
 font "Maple Mono NF Bold 10"

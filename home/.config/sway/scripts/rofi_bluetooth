@@ -17,7 +17,7 @@
 #   Arch repositories: rofi, bluez-utils (contains bluetoothctl)
 
 # Import Current Theme
-DIR="$HOME/.config/aro"
+DIR="$HOME/.config/sway"
 RASI="$HOME/.config/rofi/bluetooth.rasi"
 
 # Constants

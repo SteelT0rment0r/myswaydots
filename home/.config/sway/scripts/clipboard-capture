@@ -1,3 +1,3 @@
 #!/bin/sh
 # Watch the Wayland clipboard and feed new text entries to clipboard-store.
-exec wl-paste --type text --watch "$HOME/.config/aro/scripts/clipboard-store"
+exec wl-paste --type text --watch "$HOME/.config/sway/scripts/clipboard-store"

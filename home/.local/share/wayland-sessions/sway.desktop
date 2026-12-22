@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Sway
-Comment=Sway with Simple-Aro dotfiles (NVIDIA: --unsupported-gpu)
+Comment=Sway rice (NVIDIA: --unsupported-gpu)
 Exec=sh -c "exec $HOME/.config/sway/launch"
 Type=Application
 DesktopNames=sway;wlroots

@@ -98,6 +98,6 @@ alias pyfetch='fastfetch --config ~/.config/fastfetch/config.jsonc'
 
 # Force the new palette into running terminals/TUIs right now.
 pywal-reload() {
-  "$HOME/.config/aro/scripts/pywal-reload" "$@"
+  "$HOME/.config/sway/scripts/pywal-reload" "$@"
   _pywal_zsh_reload
 }

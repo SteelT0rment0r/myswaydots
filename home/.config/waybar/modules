@@ -40,7 +40,7 @@
         "format-icons": [" ", " ", " ", " ", " "],
         "format-time": "{H}h {M}min",
         "tooltip": true,
-        "on-click": "~/.config/aro/scripts/rofi_powerprofile",
+        "on-click": "~/.config/sway/scripts/rofi_powerprofile",
     },
 
 	// waybar-bluetooth
@@ -57,7 +57,7 @@
         "tooltip-format": "{controller_alias}\t{controller_address}",
         "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-        "on-click": "~/.config/aro/scripts/rofi_bluetooth",
+        "on-click": "~/.config/sway/scripts/rofi_bluetooth",
         "on-click-right": "blueman-manager",
     },
 
@@ -99,7 +99,7 @@
         "format-disabled": "睊",
         "format-alt": " ",
         "tooltip-format": " {ifname} via {gwaddr}",
-        "on-click": "~/.config/aro/scripts/rofi_network",
+        "on-click": "~/.config/sway/scripts/rofi_network",
     },
 
 	// waybar-pulseaudio
@@ -140,7 +140,7 @@
 },
 
 
-  // sway workspaces (Aro's ext/workspaces replaced with native sway module)
+  // sway workspaces (native sway module)
 "sway/workspaces": {
     "disable-scroll": false,
     "disable-click": false,
@@ -186,12 +186,12 @@
 
 	// waybar-notifications
     "custom/notifications": {
-        "exec": "~/.config/aro/scripts/notify-bar-icon",
+        "exec": "~/.config/sway/scripts/notify-bar-icon",
         "return-type": "json",
         "interval": 2,
         "format": "{}",
         "tooltip": true,
-        "on-click": "~/.config/aro/scripts/rofi_notifications",
+        "on-click": "~/.config/sway/scripts/rofi_notifications",
         "on-click-right": "makoctl mode -t do-not-disturb"
     },
 

@@ -1,10 +1,10 @@
-# Sway config — Simple-Aro rice
-# Colors below are rewritten in place by ~/.config/aro/scripts/pywal-wallpaper.
+# Sway config
+# Colors below are rewritten in place by ~/.config/sway/scripts/pywal-wallpaper.
 
 set $mod Mod4
 set $term foot
 set $menu rofi -show drun -theme ~/.config/rofi/launcher.rasi
-set $scripts ~/.config/aro/scripts
+set $scripts ~/.config/sway/scripts
 
 # --- look -------------------------------------------------------
 font "Maple Mono NF Bold 10"
@@ -31,7 +31,7 @@ client.urgent #978A75 #181818 #e5dac7 #978A75 #978A75
 client.background #181818
 
 # --- output -----------------------------------------------------
-output * bg "~/Pictures/Wallpapers/voidgruv.png" fill
+output * bg "/home/behzat/Pictures/Wallpapers/voidgruv.png" fill
 
 # --- input ------------------------------------------------------
 input type:keyboard xkb_layout "tr"
