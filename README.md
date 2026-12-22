@@ -3,6 +3,9 @@
 My Sway rice on Void Linux, built around a pywal color pipeline and a set of
 rofi menus.
 
+<img width="1024" height="576" alt="image" src="https://github.com/user-attachments/assets/caf46c86-0506-4a66-810a-13ddeda54224" />
+
+
 ## Components
 
 - **Sway** (`~/.config/sway`) with a launch script that runs
