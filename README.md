@@ -26,10 +26,10 @@ rofi menus.
 ## Dependencies
 
 ```
-sway swaybg waybar rofi mako mpd rmpc kitty foot fastfetch btop neovim
+sway swaybg waybar rofi mako mpd rmpc kitty foot fastfetch btop htop neovim
 python3 pywal ImageMagick grim slurp wl-clipboard playerctl brightnessctl
 wireplumber pipewire power-profiles-daemon inotify-tools jq
-NetworkManager (nmcli) bluez (bluetoothctl) thunar
+NetworkManager (nmcli) bluez (bluetoothctl)
 ```
 
 Fonts: **Maple Mono NF** (Nerd Font) plus `Noto Sans Mono CJK JP` for CJK
