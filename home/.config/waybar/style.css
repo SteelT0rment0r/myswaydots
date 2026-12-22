@@ -45,6 +45,18 @@ window#waybar.hidden {
     background-color: transparent;
     padding: 0;
     margin: 0;
+    /* Draw our own pipes: one before workspace 1, one after the last one.
+       The closing pipe has to live here - the module wrapper that follows us
+       collapses to ~1px when nothing is playing, which clips its 2px pipe down
+       to 1px. padding-right grows this box so the pipe lands on 192-193 (the
+       exact spot the next module's pipe occupies), and margin-right pulls the
+       next module back so nothing actually shifts. */
+    padding-right: 2px;
+    margin-right: -2px;
+    background-image: linear-gradient(@selected, @selected), linear-gradient(@selected, @selected);
+    background-size: 2px 17px, 2px 17px;
+    background-position: left 10px, right 10px;
+    background-repeat: no-repeat, no-repeat;
 }
 
 #workspaces button {
@@ -63,7 +75,7 @@ window#waybar.hidden {
     min-width: 0;
 }
 
-/* Outer pipes come from the module wrapper, so no leading pipe here */
+/* Outer pipes are drawn by #workspaces itself, so no leading pipe here */
 #workspaces button:first-child {
     background-image: none;
 }
@@ -76,6 +88,13 @@ window#waybar.hidden {
     background-size: 2px 17px;
     background-position: left 10px;
     background-repeat: no-repeat;
+}
+
+/* The leftmost module draws its own outer pipe from #workspaces, so its
+   wrapper must not paint one too (it would overlap ours and, when the
+   wrapper collapses, produce a 1px sliver) */
+.modules-left > widget:first-child {
+    background-image: none;
 }
 
 /* Closing pipe at the end of each module group */
