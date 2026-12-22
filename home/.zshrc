@@ -92,6 +92,13 @@ bindkey '^H' backward-kill-word
 bindkey '^[^H' backward-kill-word
 bindkey '^[^?' backward-kill-word
 
+# Shift+Enter drops to the line below instead of running the command.
+# Foot maps Shift+Return to the CSI-u sequence \e[13;2u (see foot.ini);
+# Enter alone still sends \r = accept-line as usual.
+_insert-newline() { LBUFFER+=$'\n' }
+zle -N _insert-newline
+bindkey '\e[13;2u' _insert-newline
+
 # Sway pywal helpers -------------------------------------------------
 # Force the new palette into running terminals/TUIs right now.
 alias pyfetch='fastfetch --config ~/.config/fastfetch/config.jsonc'
