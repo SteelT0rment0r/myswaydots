@@ -16,9 +16,9 @@ rofi menus.
 - **Rofi** (`~/.config/rofi`): launcher, powermenu, network, bluetooth,
   screenshot, power-profile, wallpaper picker, notification history,
   clipboard history
-- **Aro scripts** (`~/.config/aro/scripts`): pywal wallpaper pipeline,
+- **Sway scripts** (`~/.config/sway/scripts`): pywal wallpaper pipeline,
   rofi helpers, notification history capture, clipboard watcher
-- **Mako** (`~/.config/aro/mako`) for notifications, with a
+- **Mako** (`~/.config/sway/mako`) for notifications, with a
   `do-not-disturb` mode used by the mute toggle
 - **MPD + rmpc** on port `6601` (`~/.config/mpd`, `~/.config/rmpc`)
 - **Kitty / Foot**, **fastfetch**, **btop**, **nvim**, **zsh**
