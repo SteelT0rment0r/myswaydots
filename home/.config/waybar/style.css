@@ -342,6 +342,13 @@ window#waybar.empty #window {
     padding: 2px 8px;
 }
 
+/* The coffee glyph's ink is wider than its advance, so it drifts right
+   between the pipes. Pull it back so it sits centered like its neighbors
+   (total box width stays 24px, nothing downstream shifts). */
+#custom-caffeine {
+    padding: 2px 12px 2px 4px;
+}
+
 /* Backlight glyph needs a larger, evenly aligned icon */
 #backlight {
     font-size: 13px;
