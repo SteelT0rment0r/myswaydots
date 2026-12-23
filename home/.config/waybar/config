@@ -23,5 +23,5 @@
     // Type-2
     "modules-left": ["sway/workspaces", "mpd", "mpris"],
 	"modules-center": ["clock"],
-    "modules-right": ["tray", "custom/notifications", "custom/caffeine", "pulseaudio/slider", "pulseaudio", "backlight", "bluetooth", "network", "battery"],
+    "modules-right": ["tray", "custom/caffeine", "custom/notifications", "pulseaudio/slider", "pulseaudio", "backlight", "bluetooth", "network", "battery"],
 }

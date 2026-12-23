@@ -342,11 +342,12 @@ window#waybar.empty #window {
     padding: 2px 8px;
 }
 
-/* The coffee glyph's ink is wider than its advance, so it drifts right
-   between the pipes. Pull it back so it sits centered like its neighbors
-   (total box width stays 24px, nothing downstream shifts). */
+/* The coffee glyph's ink (11px) is wider than its 8px advance, so it
+   never sits dead-center between the pipes at any symmetric padding.
+   6/10 puts it in the same optical spot as the bell (gaps ~7/4 vs the
+   bell's 8/6); total box width stays 24px, nothing downstream shifts. */
 #custom-caffeine {
-    padding: 2px 12px 2px 4px;
+    padding: 2px 10px 2px 6px;
 }
 
 /* Backlight glyph needs a larger, evenly aligned icon */
