@@ -1,14 +1,102 @@
 #!/usr/bin/env bash
-# Sway replacement for the repo's hyprlock launcher.
+# Lock the screen: current wallpaper, pywal colors, username above the
+# password indicator.
 set -u
 
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+WAL_DIR="${PYWAL_CACHE_DIR:-$HOME/.cache/wal}"
 CONFIG="$HOME/.config/swaylock/config"
+RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
+IMAGE="$RUNTIME/swaylock-wallpaper.png"
+USERNAME="$(id -un)"
 
-args=(-f -c "$CONFIG")
-wallpaper="$(sed -n 's/^wallpaper[[:space:]]*=[[:space:]]*//p' "$STATE" | tail -1)"
-if [[ -n "$wallpaper" && -f "$wallpaper" ]]; then
-    args+=(-i "$wallpaper")
+# --- wallpaper ---------------------------------------------------------
+wallpaper=""
+if [ -r "$STATE" ]; then
+    wallpaper="$(sed -n 's/^wallpaper[[:space:]]*=[[:space:]]*//p' "$STATE" | tail -1)"
+fi
+if [ -z "$wallpaper" ] || [ ! -f "$wallpaper" ]; then
+    # fall back to whatever swaybg is currently showing
+    wallpaper="$(pgrep -a -x swaybg 2>/dev/null | sed -n 's/.*-i \([^ ]*\).*/\1/p' | head -1)"
 fi
 
+# --- screen size -------------------------------------------------------
+geom="$(swaymsg -t get_outputs -r 2>/dev/null |
+    jq -r '[.[] | select(.active)] | (map(select(.focused))[0] // .[0]) | "\(.current_mode.width)x\(.current_mode.height)"' 2>/dev/null)"
+case "$geom" in
+    [0-9]*x[0-9]*) ;;
+    *) geom="1920x1080" ;;
+esac
+width="${geom%x*}"
+height="${geom#*x}"
+
+# --- pywal colors ------------------------------------------------------
+color() {
+    [ -r "$WAL_DIR/colors" ] && sed -n "${1}p" "$WAL_DIR/colors" | tr -d '#'
+}
+c0="$(color 1)"; c1="$(color 2)"; c2="$(color 3)"; c3="$(color 4)"; c4="$(color 5)"
+c7="$(color 8)"
+c0="${c0:-101010}"; c1="${c1:-ff5555}"; c2="${c2:-50fa7b}"
+c3="${c3:-f1fa8c}"; c4="${c4:-bd93f9}"; c7="${c7:-f8f8f2}"
+
+# --- build the lock image ----------------------------------------------
+font="$(fc-match -f '%{file}' 'Maple Mono NF:bold' 2>/dev/null)"
+if [ -z "$font" ] || [ ! -f "$font" ]; then
+    font="$(fc-match -f '%{file}' monospace 2>/dev/null)"
+fi
+
+size=$((height / 36))          # username size   (30px at 1080p)
+gap=$((height / 12))           # username offset above the indicator
+line_y=$((height / 18))        # separator offset
+line_w=$((width / 16))
+cx=$((width / 2))
+
+annotate=(
+    -gravity center
+    -font "$font"
+    -pointsize "$size"
+    -fill "#${c7}"
+    -annotate "+0-${gap}" "$USERNAME"
+    -fill "#${c4}"
+    -draw "line $((cx - line_w / 2)),$((height / 2 - line_y)) $((cx + line_w / 2)),$((height / 2 - line_y))"
+)
+
+if [ -n "$wallpaper" ] && [ -f "$wallpaper" ]; then
+    magick "$wallpaper" -resize "${width}x${height}^" -gravity center \
+        -extent "${width}x${height}" -fill black -colorize 40 \
+        "${annotate[@]}" "$IMAGE"
+else
+    magick -size "${width}x${height}" "xc:#${c0}" \
+        "${annotate[@]}" "$IMAGE"
+fi
+
+# --- lock --------------------------------------------------------------
+args=(
+    -f -C "$CONFIG" -i "$IMAGE" --scaling fill
+    --inside-color "${c0}cc"
+    --inside-ver-color "${c2}cc"
+    --inside-wrong-color "${c1}cc"
+    --inside-clear-color "${c3}cc"
+    --inside-caps-lock-color "${c3}cc"
+    --ring-color "${c4}ff"
+    --ring-ver-color "${c2}ff"
+    --ring-wrong-color "${c1}ff"
+    --ring-clear-color "${c3}ff"
+    --ring-caps-lock-color "${c3}ff"
+    --line-color "${c0}ff"
+    --line-ver-color "${c2}ff"
+    --line-wrong-color "${c1}ff"
+    --line-clear-color "${c3}ff"
+    --line-caps-lock-color "${c3}ff"
+    --separator-color "${c0}ff"
+    --text-color "${c7}ff"
+    --text-ver-color "${c7}ff"
+    --text-wrong-color "${c7}ff"
+    --text-clear-color "${c7}ff"
+    --text-caps-lock-color "${c7}ff"
+    --key-hl-color "${c4}ff"
+    --bs-hl-color "${c1}ff"
+    --caps-lock-key-hl-color "${c3}ff"
+    --caps-lock-bs-hl-color "${c1}ff"
+)
 exec swaylock "${args[@]}"
