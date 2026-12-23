@@ -91,15 +91,23 @@ setup_profile() {
     profile="$1"
     echo "profile: $profile"
 
-    # extension xpi, built from the text sources next to this script
+    # extension xpi, built from the text sources next to this script;
+    # only rewrite when the bytes actually change, so browsers don't
+    # re-validate the addon (slow launch) on every setup run
     mkdir -p "$profile/extensions"
     python3 - "$ASSETS" "$profile/extensions/$XPI_NAME" <<'PY'
 import os, sys, zipfile
 src, dst = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
+tmp = dst + ".tmp"
+with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
     for f in ("manifest.json", "background.js"):
         z.write(os.path.join(src, f), f)
-print("  wrote:", dst)
+if os.path.exists(dst) and open(tmp, "rb").read() == open(dst, "rb").read():
+    os.remove(tmp)
+    print("  ok: xpi unchanged")
+else:
+    os.replace(tmp, dst)
+    print("  wrote:", dst)
 PY
 
     # static chrome files (leave any hand-edited ones alone; the colors

@@ -4,6 +4,7 @@ extension.  Watches ~/.cache/wal/colors.json and pushes a Firefox theme
 object whenever the palette changes."""
 import json
 import os
+import select
 import struct
 import sys
 import time
@@ -87,6 +88,16 @@ def main():
     last = object()
     idle = 0
     while True:
+        # The extension never sends us messages, but the browser closes
+        # stdin when it shuts down - exit then instead of leaking as an
+        # orphaned process that loops forever.
+        try:
+            fd = sys.stdin.fileno()
+            r, _, _ = select.select([fd], [], [], 0)
+            if r and not os.read(fd, 1):
+                break
+        except (AttributeError, OSError, ValueError, TypeError):
+            break
         try:
             mtime = os.stat(COLORS).st_mtime
         except OSError:

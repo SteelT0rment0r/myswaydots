@@ -113,7 +113,10 @@ LibreWolf, Firefox, Waterfox, Floorp, Zen, Mullvad - through two paths:
   `pywal-wallpaper` writes the color rules into each profile it finds as a
   marked block in `chrome/userChrome.css` (edits outside the block are
   preserved), so even browsers that refuse unsigned extensions get themed.
-  Colors appear on the next browser start.
+  Colors appear on the next browser start. The block only goes into
+  profiles where the live extension is *not* active - its `!important`
+  rules would otherwise freeze the toolbar until restart instead of
+  letting the extension recolor it live.
 - **Live**: a tiny local extension ("Pywal Live Theme") plus a native
   messaging host (`pywal-native-host`) push `~/.cache/wal/colors.json` into
   the browser the moment it changes. This needs a browser that accepts
