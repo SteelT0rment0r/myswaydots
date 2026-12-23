@@ -215,6 +215,15 @@ window#waybar.empty #window {
     color: @red;
 }
 
+#custom-caffeine {
+    background-color: transparent;
+    color: @foreground;
+}
+
+#custom-caffeine.on {
+    color: @cyan;
+}
+
 /** ********** Pulseaudio ********** **/
 #pulseaudio {
     background-color: @cyan;
@@ -324,6 +333,7 @@ window#waybar.empty #window {
 #mpd,
 #mpris,
 #custom-notifications,
+#custom-caffeine,
 #pulseaudio,
 #network,
 #bluetooth,

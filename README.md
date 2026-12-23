@@ -3,6 +3,8 @@
 My Sway rice on Void Linux, built around a pywal color pipeline and a set of
 rofi menus.
 
+desktop inspired by ~> https://github.com/archcraft-os/archcraft-sway
+
 <img width="1024" height="576" alt="image" src="https://github.com/user-attachments/assets/caf46c86-0506-4a66-810a-13ddeda54224" />
 
 
@@ -20,13 +22,18 @@ rofi menus.
   rofi helpers, notification history capture, clipboard watcher
 - **Mako** (`~/.config/sway/mako`) for notifications, with a
   `do-not-disturb` mode used by the mute toggle
+- **Idle handling** (`swayidle`): locks after 5 min of inactivity via
+  `current_lock` (wallpaper + pywal colors + your username) and suspends
+  after 10 min. `Mod+Shift+C` toggles caffeine mode - a coffee icon appears
+  in the waybar next to the notification bell while it's on, and idle
+  lock/suspend are paused until you toggle it off
 - **MPD + rmpc** on port `6601` (`~/.config/mpd`, `~/.config/rmpc`)
 - **Kitty / Foot**, **fastfetch**, **btop**, **nvim**, **zsh**
 
 ## Dependencies
 
 ```
-sway swaybg waybar rofi mako mpd rmpc kitty foot fastfetch btop htop neovim
+sway swaybg swayidle waybar rofi mako mpd rmpc kitty foot fastfetch btop htop neovim
 python3 pywal ImageMagick grim slurp wl-clipboard playerctl brightnessctl
 wireplumber pipewire power-profiles-daemon inotify-tools jq
 NetworkManager (nmcli) bluez (bluetoothctl)
@@ -50,6 +57,15 @@ there first (or back it up) - `cp` will overwrite same-named files.
 
 Then log out and back in or reboot.
 
+### Power note
+
+The powermenu (`Mod+x`) and the idle suspend go through `loginctl`, which is
+how power management works on Void's runit setup (elogind). It also works on
+systemd, but if you prefer the native tools, swap `loginctl reboot`,
+`loginctl poweroff` (in `home/.config/sway/scripts/rofi_powermenu`) and
+`loginctl suspend` (in the `swayidle` line of `home/.config/sway/config`)
+for `systemctl reboot`, `systemctl poweroff` and `systemctl suspend`.
+
 ## Keybinds
 
 | Keys | Action |
@@ -66,7 +82,8 @@ Then log out and back in or reboot.
 | `Mod+n` / `Mod+b` | network / bluetooth menus |
 | `Mod+Shift+s` | screenshot menu |
 | `Mod+p` | power profile menu |
-| `Mod+Shift+c` | reload sway |
+| `Mod+Shift+c` | toggle caffeine mode (idle lock/suspend) |
+| `Mod+Shift+r` | reload sway |
 | `Mod+Shift+e` | exit sway |
 | `Mod+{1..8}` | workspaces |
 | `Mod+space` | toggle floating |

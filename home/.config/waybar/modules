@@ -195,6 +195,16 @@
         "on-click-right": "makoctl mode -t do-not-disturb"
     },
 
+    "custom/caffeine": {
+        "exec": "~/.config/sway/scripts/caffeine status",
+        "return-type": "json",
+        "format": "{}",
+        "hide-empty-text": true,
+        "signal": 12,
+        "tooltip": true,
+        "on-click": "~/.config/sway/scripts/caffeine"
+    },
+
 	// waybar-mpris
     "mpris": {
         "format": "{status_icon} {dynamic}",

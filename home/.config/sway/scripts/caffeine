@@ -1,0 +1,35 @@
+#!/bin/sh
+# Caffeine mode: while ON, swayidle's idle lock/suspend are skipped.
+#   (no args)  toggle state (bound to Mod+Shift+C)
+#   status     waybar JSON for custom/caffeine
+#   lock       run current_lock unless caffeine is on   (used by swayidle)
+#   suspend    loginctl suspend unless caffeine is on   (used by swayidle)
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/caffeine"
+
+case "${1:-toggle}" in
+    toggle)
+        if [ -e "$STATE" ]; then
+            rm -f "$STATE"
+        else
+            mkdir -p "$(dirname "$STATE")"
+            : > "$STATE"
+        fi
+        pkill -RTMIN+12 -x waybar 2>/dev/null || true
+        ;;
+    status)
+        if [ -e "$STATE" ]; then
+            printf '{"text":"%s","class":"on","tooltip":"Caffeine: on (idle lock/suspend paused)"}' \
+                "$(printf '\357\203\264')"   # U+F0F4 coffee
+        else
+            printf '{"text":"","class":"off","tooltip":"Caffeine: off"}'
+        fi
+        ;;
+    lock)
+        [ -e "$STATE" ] && exit 0
+        exec "$HOME/.config/sway/scripts/current_lock"
+        ;;
+    suspend)
+        [ -e "$STATE" ] && exit 0
+        exec loginctl suspend
+        ;;
+esac
