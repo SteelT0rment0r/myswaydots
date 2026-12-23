@@ -19,7 +19,8 @@ desktop inspired by ~> https://github.com/archcraft-os/archcraft-sway
   screenshot, power-profile, wallpaper picker, notification history,
   clipboard history
 - **Sway scripts** (`~/.config/sway/scripts`): pywal wallpaper pipeline,
-  rofi helpers, notification history capture, clipboard watcher
+  rofi helpers, notification history capture, clipboard watcher,
+  `browser-theme` (live pywal colors in LibreWolf)
 - **Mako** (`~/.config/sway/mako`) for notifications, with a
   `do-not-disturb` mode used by the mute toggle
 - **Idle handling** (`swayidle`): locks after 5 min of inactivity via
@@ -55,7 +56,9 @@ cp -r home/. ~/
 That merges the config into your home directory. Review what already exists
 there first (or back it up) - `cp` will overwrite same-named files.
 
-Then log out and back in or reboot.
+Then log out and back in or reboot. To also get live pywal colors in
+LibreWolf, run `~/.config/sway/scripts/browser-theme` once and restart the
+browser (details under *Browser theming* below).
 
 ### Power note
 
@@ -101,6 +104,26 @@ palette in `~/.cache/wal`, then `generate-colors` renders
 kitty, foot, waybar, rofi and zsh all read from those files, so a new
 wallpaper recolors everything.
 
+### Browser theming
+
+LibreWolf follows the palette live too, through a native messaging host
+(`pywal-native-host`) plus a tiny local extension ("Pywal Live Theme") that
+pushes `~/.cache/wal/colors.json` into the browser whenever it changes.
+Wire it up once after installing, then restart LibreWolf:
+
+```sh
+~/.config/sway/scripts/browser-theme
+```
+
+It locates your LibreWolf profile automatically (no hardcoded paths) and
+sets up everything the pipeline needs: the native-host manifest under
+`~/.librewolf/native-messaging-hosts/`, the unsigned extension built from
+the text sources in `~/.config/sway/browser/`, the static `userChrome.css`
+(square corners, Maple Mono) and the `user.js` prefs that allow all of the
+above. Re-running it is safe; `browser-theme status` shows what's in place.
+Note this targets LibreWolf - Firefox users need the manifest and profile
+paths adjusted.
+
 ## Layout
 
 ```
@@ -116,7 +139,7 @@ home/
 │   ├── nvim/
 │   ├── rmpc/
 │   ├── rofi/
-│   ├── sway/         # config, launch, scripts, mako config
+│   ├── sway/         # config, launch, scripts, mako config, browser theme
 │   ├── swaylock/
 │   ├── wal/templates/
 │   ├── waybar/

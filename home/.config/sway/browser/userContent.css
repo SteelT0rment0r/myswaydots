@@ -1,0 +1,6 @@
+/* Web content: Maple Mono NF as the main font, Noto Sans Mono CJK JP fallback */
+@-moz-document url-prefix("http"), url-prefix("file://") {
+  * {
+    font-family: "Maple Mono NF", "Noto Sans Mono CJK JP", sans-serif !important;
+  }
+}

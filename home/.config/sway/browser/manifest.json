@@ -1,0 +1,21 @@
+{
+  "manifest_version": 2,
+  "name": "Pywal Live Theme",
+  "version": "1.0",
+  "description": "Live pywal theming for LibreWolf",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pywal-live@local"
+    }
+  },
+  "permissions": [
+    "theme",
+    "nativeMessaging"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "persistent": true
+  }
+}

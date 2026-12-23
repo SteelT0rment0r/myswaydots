@@ -1,0 +1,13 @@
+/* Square every corner; colors are handled live by pywalfox */
+*, *::before, *::after,
+#urlbar, #urlbar-background, #searchbar,
+.tabbrowser-tab, .tab-icon-image,
+toolbarbutton, .toolbarbutton-icon,
+menupopup, panel, #sidebar-box, #sidebar {
+  border-radius: 0 !important;
+}
+
+/* Maple Mono NF everywhere in the browser UI, CJK falls back to Noto */
+* {
+  font-family: "Maple Mono NF", "Noto Sans Mono CJK JP", sans-serif !important;
+}

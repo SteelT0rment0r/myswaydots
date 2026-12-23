@@ -1,0 +1,125 @@
+#!/bin/sh
+# Set up live pywal theming for LibreWolf:
+#   - native messaging manifest -> ~/.librewolf/native-messaging-hosts/
+#   - Pywal Live Theme extension -> <profile>/extensions/ (built from
+#     ../browser/ sources, unsigned - user.js opts out of signing)
+#   - static chrome (square corners, Maple Mono) -> <profile>/chrome/
+#   - prefs that make the above work -> <profile>/user.js
+# Run once after installing the dots, then restart LibreWolf.
+# Idempotent: safe to re-run.
+#   browser-theme [setup|status]
+set -u
+
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+ASSETS="$SCRIPT_DIR/../browser"
+HOST_PATH="$SCRIPT_DIR/pywal-native-host"
+MANIFEST_DIR="$HOME/.librewolf/native-messaging-hosts"
+MANIFEST="$MANIFEST_DIR/pywal_live.json"
+XPI_NAME="pywal-live@local.xpi"
+
+die() { echo "browser-theme: $*" >&2; exit 1; }
+
+find_profile() {
+    for base in "$HOME/.librewolf" "$HOME/.config/librewolf"; do
+        [ -d "$base" ] || continue
+        # profiles.ini wins if present (Path= is relative to the base dir)
+        if [ -f "$base/profiles.ini" ]; then
+            p="$(sed -n 's/^Path=//p' "$base/profiles.ini" | head -n1)"
+            if [ -n "$p" ]; then
+                case "$p" in
+                    /*) echo "$p" ;;
+                    *)  echo "$base/$p" ;;
+                esac
+                return 0
+            fi
+        fi
+        # otherwise: first profile dir containing prefs.js, preferring the
+        # stock *.default-* one
+        dirs="$(find "$base" -maxdepth 4 -name prefs.js -printf '%h\n' 2>/dev/null | sort)"
+        p="$(printf '%s\n' "$dirs" | grep 'default-' | head -n1)"
+        [ -n "$p" ] || p="$(printf '%s\n' "$dirs" | head -n1)"
+        if [ -n "$p" ]; then echo "$p"; return 0; fi
+    done
+    return 1
+}
+
+setup() {
+    [ -f "$HOST_PATH" ] || die "native host script missing: $HOST_PATH"
+    [ -f "$ASSETS/manifest.json" ] || die "assets missing: $ASSETS"
+    profile="$(find_profile)" || die "no LibreWolf profile found (looked in ~/.librewolf and ~/.config/librewolf)"
+    echo "profile: $profile"
+
+    # 1. native messaging manifest (paths must be absolute, so generate it)
+    mkdir -p "$MANIFEST_DIR"
+    cat > "$MANIFEST" <<EOF
+{
+  "name": "pywal_live",
+  "description": "Live pywal colors for LibreWolf",
+  "path": "$HOST_PATH",
+  "type": "stdio",
+  "allowed_extensions": [ "pywal-live@local" ]
+}
+EOF
+    echo "wrote: $MANIFEST"
+
+    # 2. extension xpi, built from the text sources next to this script
+    mkdir -p "$profile/extensions"
+    python3 - "$ASSETS" "$profile/extensions/$XPI_NAME" <<'PY'
+import os, sys, zipfile
+src, dst = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
+    for f in ("manifest.json", "background.js"):
+        z.write(os.path.join(src, f), f)
+print("wrote:", dst)
+PY
+
+    # 3. static chrome files (leave any hand-edited ones alone)
+    mkdir -p "$profile/chrome"
+    for f in userChrome.css userContent.css; do
+        if [ ! -e "$profile/chrome/$f" ]; then
+            cp "$ASSETS/$f" "$profile/chrome/$f"
+            echo "installed: chrome/$f"
+        elif cmp -s "$ASSETS/$f" "$profile/chrome/$f"; then
+            echo "ok: chrome/$f"
+        else
+            echo "kept your existing chrome/$f (differs from ours)"
+        fi
+    done
+
+    # 4. prefs: unsigned sideloaded extension + userChrome support
+    touch "$profile/user.js"
+    add_pref() {
+        if grep -qF "$1" "$profile/user.js"; then
+            echo "ok: $1"
+        else
+            printf 'user_pref("%s", %s);\n' "$1" "$2" >> "$profile/user.js"
+            echo "added to user.js: $1"
+        fi
+    }
+    add_pref "xpinstall.signatures.required" "false"
+    add_pref "extensions.autoDisableScopes" "0"
+    add_pref "toolkit.legacyUserProfileCustomizations.stylesheets" "true"
+
+    echo
+    echo "Done. Restart LibreWolf to activate the theme; it follows every"
+    echo "wallpaper change from then on."
+}
+
+status() {
+    echo "manifest: $([ -f "$MANIFEST" ] && echo ok || echo MISSING) ($MANIFEST)"
+    if profile="$(find_profile)"; then
+        echo "profile:  $profile"
+        echo "extension:$([ -f "$profile/extensions/$XPI_NAME" ] && echo ok || echo MISSING)"
+        echo "chrome:   $([ -f "$profile/chrome/userChrome.css" ] && echo ok || echo MISSING)"
+        echo "user.js:  $(grep -c 'user_pref' "$profile/user.js" 2>/dev/null || echo 0) prefs"
+    else
+        echo "profile:  NOT FOUND"
+    fi
+    echo "host:     $(pgrep -f "pywal-native-host" >/dev/null && echo running || echo not running)"
+}
+
+case "${1:-setup}" in
+    setup)  setup ;;
+    status) status ;;
+    *)      die "usage: browser-theme [setup|status]" ;;
+esac
