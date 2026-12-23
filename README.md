@@ -40,7 +40,7 @@ in there too — the wallpaper picker scans it.
 ## Install
 
 ```sh
-git clone git@github.com:<you>/myswaydots.git
+git clone github.com/SteelT0rment0r/myswaydots.git
 cd myswaydots
 cp -r home/. ~/
 ```
