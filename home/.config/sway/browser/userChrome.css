@@ -1,4 +1,5 @@
-/* Square every corner; colors are handled live by pywalfox */
+/* Square corners + Maple Mono. The pywal color block below this line is
+   managed by pywal-wallpaper - edits outside the marked block are safe. */
 *, *::before, *::after,
 #urlbar, #urlbar-background, #searchbar,
 .tabbrowser-tab, .tab-icon-image,

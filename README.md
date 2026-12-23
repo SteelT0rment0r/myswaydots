@@ -20,7 +20,7 @@ desktop inspired by ~> https://github.com/archcraft-os/archcraft-sway
   clipboard history
 - **Sway scripts** (`~/.config/sway/scripts`): pywal wallpaper pipeline,
   rofi helpers, notification history capture, clipboard watcher,
-  `browser-theme` (live pywal colors in LibreWolf)
+  `browser-theme` (pywal colors in Firefox-based browsers)
 - **Mako** (`~/.config/sway/mako`) for notifications, with a
   `do-not-disturb` mode used by the mute toggle
 - **Idle handling** (`swayidle`): locks after 5 min of inactivity via
@@ -56,9 +56,9 @@ cp -r home/. ~/
 That merges the config into your home directory. Review what already exists
 there first (or back it up) - `cp` will overwrite same-named files.
 
-Then log out and back in or reboot. To also get live pywal colors in
-LibreWolf, run `~/.config/sway/scripts/browser-theme` once and restart the
-browser (details under *Browser theming* below).
+Then log out and back in or reboot. To also theme Firefox-based browsers
+with the palette, run `~/.config/sway/scripts/browser-theme` once and
+restart the browser (details under *Browser theming* below).
 
 ### Power note
 
@@ -106,23 +106,33 @@ wallpaper recolors everything.
 
 ### Browser theming
 
-LibreWolf follows the palette live too, through a native messaging host
-(`pywal-native-host`) plus a tiny local extension ("Pywal Live Theme") that
-pushes `~/.cache/wal/colors.json` into the browser whenever it changes.
-Wire it up once after installing, then restart LibreWolf:
+Any Firefox-based browser that reads `userChrome.css` follows the palette -
+LibreWolf, Firefox, Waterfox, Floorp, Zen, Mullvad - through two paths:
+
+- **userChrome.css** (works everywhere): on every wallpaper change
+  `pywal-wallpaper` writes the color rules into each profile it finds as a
+  marked block in `chrome/userChrome.css` (edits outside the block are
+  preserved), so even browsers that refuse unsigned extensions get themed.
+  Colors appear on the next browser start.
+- **Live**: a tiny local extension ("Pywal Live Theme") plus a native
+  messaging host (`pywal-native-host`) push `~/.cache/wal/colors.json` into
+  the browser the moment it changes. This needs a browser that accepts
+  unsigned extensions (LibreWolf, Waterfox, ... - release Firefox enforces
+  signing and skips it).
+
+Wire it up once after installing, then restart the browser(s):
 
 ```sh
 ~/.config/sway/scripts/browser-theme
 ```
 
-It locates your LibreWolf profile automatically (no hardcoded paths) and
-sets up everything the pipeline needs: the native-host manifest under
-`~/.librewolf/native-messaging-hosts/`, the unsigned extension built from
-the text sources in `~/.config/sway/browser/`, the static `userChrome.css`
-(square corners, Maple Mono) and the `user.js` prefs that allow all of the
-above. Re-running it is safe; `browser-theme status` shows what's in place.
-Note this targets LibreWolf - Firefox users need the manifest and profile
-paths adjusted.
+It discovers every Firefox-family profile (no hardcoded paths - it scans
+`~/.mozilla/firefox`, `~/.librewolf`, `~/.config/librewolf`, `~/.waterfox`,
+`~/.floorp`, `~/.zen`, `~/.mullvad-browser`), generates the native-host
+manifest for each browser, builds the extension from the text sources in
+`~/.config/sway/browser/`, installs the static `userChrome.css` (square
+corners, Maple Mono) and merges the needed prefs into each `user.js`.
+Re-running it is safe; `browser-theme status` shows what's in place.
 
 ## Layout
 
