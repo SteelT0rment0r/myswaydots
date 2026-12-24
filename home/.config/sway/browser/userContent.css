@@ -1,6 +1,21 @@
-/* Web content: Maple Mono NF as the main font, Noto Sans Mono CJK JP fallback */
+/* Web content: Maple Mono NF as the main font, Noto Sans Mono CJK JP fallback.
+   Deliberately scoped to text elements instead of `*`: icon fonts (Material
+   Symbols, Font Awesome, webfont emoji, <mat-icon>, ...) put their own
+   font-family on their own elements, and overriding every element with
+   !important replaces those fonts and blanks out site icons. Containers
+   (div, span, a, button, i, nav, ...) are left out on purpose - they
+   inherit Maple Mono from html/body anyway, and anything the site gives a
+   font of its own keeps it. */
 @-moz-document url-prefix("http"), url-prefix("file://") {
-  * {
+  html, body,
+  p, h1, h2, h3, h4, h5, h6,
+  ul, ol, li, dl, dt, dd,
+  table, thead, tbody, tfoot, tr, td, th, caption,
+  blockquote, pre, code, kbd, samp, var,
+  figure, figcaption, details, summary,
+  fieldset, legend, label,
+  cite, q, time, address, abbr, small, sub, sup, mark, ins, del,
+  input, textarea, select, option, optgroup {
     font-family: "Maple Mono NF", "Noto Sans Mono CJK JP", sans-serif !important;
   }
 }
