@@ -205,7 +205,7 @@
         "on-click": "~/.config/sway/scripts/caffeine"
     },
 
-	// waybar-user (dynamic, rightmost module; left click = power menu)
+	// waybar-user (dynamic, leftmost module; left click = power menu)
     "custom/user": {
         "exec": "whoami",
         "interval": "once",
