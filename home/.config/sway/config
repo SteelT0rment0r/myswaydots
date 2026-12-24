@@ -51,6 +51,9 @@ exec pipewire
 exec $scripts/notification-capture
 exec $scripts/clipboard-capture
 exec swayidle -w timeout 300 '$scripts/caffeine lock' timeout 600 '$scripts/caffeine suspend' before-sleep '$scripts/current_lock'
+# Caffeine is per-session: a state file left over from before a reboot must
+# not keep the idle lock/suspend paused after the next login.
+exec $scripts/caffeine reset
 
 # --- programs / rofi menus --------------------------------------
 bindsym $mod+Return      exec $term

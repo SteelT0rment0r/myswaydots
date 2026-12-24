@@ -1,6 +1,8 @@
 #!/bin/sh
 # Caffeine mode: while ON, swayidle's idle lock/suspend are skipped.
 #   (no args)  toggle state (bound to Mod+Shift+C)
+#   reset      drop state at session start (sway autostart), so a reboot
+#              always comes back with caffeine off
 #   status     waybar JSON for custom/caffeine
 #   lock       run current_lock unless caffeine is on   (used by swayidle)
 #   suspend    loginctl suspend unless caffeine is on   (used by swayidle)
@@ -14,6 +16,10 @@ case "${1:-toggle}" in
             mkdir -p "$(dirname "$STATE")"
             : > "$STATE"
         fi
+        pkill -RTMIN+12 -x waybar 2>/dev/null || true
+        ;;
+    reset)
+        rm -f "$STATE"
         pkill -RTMIN+12 -x waybar 2>/dev/null || true
         ;;
     status)
