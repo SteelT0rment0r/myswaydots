@@ -1,4 +1,4 @@
 /* Shared font for rofi menus */
 * {
-    font: "Maple Mono NF Bold 10";
+    font: "Maple Mono NF Semibold 10";
 }

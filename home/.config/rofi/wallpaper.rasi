@@ -12,7 +12,7 @@ configuration {
     muted:           @foreground;
     selected:        @selected;
     active:          @active;
-    font:            "Maple Mono NF Bold 11";
+    font:            "Maple Mono NF Semibold 11";
 }
 
 @import "shared/colors.rasi"

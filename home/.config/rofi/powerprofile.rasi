@@ -60,7 +60,7 @@ element {
 }
 
 element-text {
-    font: "Maple Mono NF Bold 12";
+    font: "Maple Mono NF Semibold 12";
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
