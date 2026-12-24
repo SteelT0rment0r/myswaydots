@@ -226,11 +226,6 @@ window#waybar.empty #window {
     color: @cyan;
 }
 
-#custom-user {
-    background-color: transparent;
-    color: @foreground;
-}
-
 /** ********** Pulseaudio ********** **/
 #pulseaudio {
     background-color: @cyan;
@@ -341,7 +336,6 @@ window#waybar.empty #window {
 #mpris,
 #custom-notifications,
 #custom-caffeine,
-#custom-user,
 #pulseaudio,
 #network,
 #bluetooth,

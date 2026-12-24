@@ -21,7 +21,7 @@
     "reload_style_on_change": true, // Reload changes
 
     // Type-2
-    "modules-left": ["custom/user", "sway/workspaces", "mpd", "mpris"],
+    "modules-left": ["sway/workspaces", "mpd", "mpris"],
 	"modules-center": ["clock"],
     "modules-right": ["tray", "custom/caffeine", "custom/notifications", "pulseaudio/slider", "pulseaudio", "backlight", "bluetooth", "network", "battery"],
 }

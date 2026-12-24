@@ -205,15 +205,6 @@
         "on-click": "~/.config/sway/scripts/caffeine"
     },
 
-	// waybar-user (dynamic, leftmost module; left click = power menu)
-    "custom/user": {
-        "exec": "whoami",
-        "interval": "once",
-        "format": "{text}",
-        "tooltip": false,
-        "on-click": "~/.config/sway/scripts/rofi_powermenu"
-    },
-
 	// waybar-mpris
     "mpris": {
         "format": "{status_icon} {dynamic}",
