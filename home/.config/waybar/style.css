@@ -94,12 +94,11 @@ window#waybar.hidden {
 
 /* The leftmost module draws its own outer pipe from #workspaces, so its
    wrapper must not paint one too (it would overlap ours and, when the
-   wrapper collapses, produce a 1px sliver) */
-.modules-left > widget:first-child {
-    background-image: none;
-}
-
-/* Closing pipe at the end of each module group */
+   wrapper collapses, produce a 1px sliver).
+   This has to come after the :last-child rules below: with no media the
+   hidden mpris widget stops counting as the last child, so the workspaces
+   wrapper matches both, and its duplicate closing pipe would stack onto
+   #workspaces' own one to make a 4px bar. */
 .modules-left > widget:last-child,
 .modules-center > widget:last-child,
 .modules-right > widget:last-child {
@@ -107,6 +106,10 @@ window#waybar.hidden {
     background-size: 2px 17px, 2px 17px;
     background-position: left 10px, right 10px;
     background-repeat: no-repeat, no-repeat;
+}
+
+.modules-left > widget:first-child {
+    background-image: none;
 }
 
 /* Inactive workspaces */
