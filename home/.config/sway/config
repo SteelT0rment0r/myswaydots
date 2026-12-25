@@ -45,6 +45,10 @@ input type:touchpad {
 # --- autostart --------------------------------------------------
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR DISPLAY 2>/dev/null || dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR
 exec mpd
+# Expose MPD as an MPRIS player so waybar's single mpris widget can show it.
+# The watcher only runs the bridge while mpd actually has media: waybar's
+# mpris module won't hide a player that reports Stopped.
+exec $scripts/mpdris2-watch
 exec $scripts/pywal-wallpaper
 exec $scripts/notifications
 exec pipewire

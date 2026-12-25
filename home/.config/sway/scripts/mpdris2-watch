@@ -1,0 +1,45 @@
+#!/bin/sh
+# Keep the MPD -> MPRIS bridge (mpDris2) running only while MPD has media.
+#
+# waybar's mpris module never clears its label when the selected player
+# reports "Stopped" - it only hides when no player exists at all - so a bridge
+# that runs all the time would leave the last MPD song printed in the bar once
+# playback stops (the old `mpd` module hid itself with format-stopped).
+# Stopping the bridge makes its MPRIS player disappear, which is what lets the
+# widget go empty when nothing has media. Starting MPD again brings the bridge
+# back within a second.
+#
+# Started from the sway autostart in place of `exec mpDris2`.
+
+host=127.0.0.1
+port=6601
+
+# Prints play/pause/stop; prints nothing when mpd doesn't answer.
+mpd_state() {
+    timeout 1 bash -c '
+        exec 3<>/dev/tcp/$0/$1 || exit
+        IFS= read -r _greeting <&3           # "OK MPD x.y.z"
+        printf "status\n" >&3
+        while IFS= read -r line <&3; do
+            case $line in
+                "state: "*) printf "%s\n" "${line#state: }"; exit 0 ;;
+                OK) exit 0 ;;
+            esac
+        done
+    ' "$host" "$port" 2>/dev/null
+}
+
+while :; do
+    case "$(mpd_state)" in
+        play|pause)
+            if ! pgrep -x mpDris2 >/dev/null 2>&1; then
+                mpDris2 >/dev/null 2>&1 &
+            fi
+            ;;
+        *)
+            # Stopped, empty or unreachable: no media, so no MPRIS player.
+            pkill -x mpDris2 2>/dev/null
+            ;;
+    esac
+    sleep 1
+done
