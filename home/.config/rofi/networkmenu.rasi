@@ -23,11 +23,11 @@ window {
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
-    border: 2px solid;
+    border: 1px solid;
     border-radius: 0px;
     border-color:                @selected;
     cursor:                      "default";
-    background-color:            @background;
+    background-color:            @background-97;
 }
 
 /*****----- Main Box -----*****/
@@ -57,8 +57,8 @@ prompt {
     padding:                     8px;
     border-radius: 0px;
 /*    background-image:          	 linear-gradient(to right, #E06B74, #C778DD);	*/
-    background-color:            var(selected);
-    text-color:                  @background;
+    background-color:            transparent;
+    text-color:                  @foreground;
 }
 textbox-prompt-colon {
     enabled:                     true;
@@ -67,17 +67,17 @@ textbox-prompt-colon {
     padding:                     8px 10px;
     border-radius: 0px;
 /*    background-image:          	 linear-gradient(to right, #E06B74, #C778DD);	*/
-    background-color:            var(selected);
-    text-color:                  @background;
+    background-color:            transparent;
+    text-color:                  @foreground;
 }
 entry {
     enabled:                     true;
     padding:                     8px 0px;
-    background-color:            inherit;
-    text-color:                  inherit;
+    background-color:            transparent;
+    text-color:                  @foreground;
     cursor:                      text;
     placeholder:                 "";
-    placeholder-color:           inherit;
+    placeholder-color:           @foreground;
 }
 
 /*****----- Listview -----*****/
@@ -102,7 +102,7 @@ scrollbar {
     handle-width:                2px ;
     handle-color:                @selected;
     border-radius: 0px;
-    background-color:            @background-alt;
+    background-color:            transparent;
 }
 
 /*****----- Elements -----*****/
@@ -118,19 +118,19 @@ element {
 }
 element normal.normal,
 element alternate.normal {
-    background-color:            var(background);
+    background-color:            transparent;
     text-color:                  var(foreground);
 }
 element normal.urgent,
 element alternate.urgent,
 element selected.active {
-    background-color:            var(urgent);
+    background-color:            @urgent;
     text-color:                  var(background);
 }
 element normal.active,
 element alternate.active,
 element selected.urgent {
-    background-color:            var(active);
+    background-color:            @active;
     text-color:                  var(background);
 }
 element selected.normal {
@@ -165,7 +165,7 @@ mode-switcher{
 button {
     padding:                     8px 12px;
     border-radius: 0px;
-    background-color:            @background-alt;
+    background-color:            transparent;
     text-color:                  inherit;
     cursor:                      pointer;
 }
@@ -181,7 +181,7 @@ message {
     margin:                      0px;
     padding:                     8px 12px;
     border-radius: 0px;
-    background-color:            @background-alt;
+    background-color:            transparent;
     text-color:                  @foreground;
 }
 textbox {
@@ -196,6 +196,6 @@ textbox {
 }
 error-message {
     padding:                     30px;
-    background-color:            @background;
+    background-color:            transparent;
     text-color:                  @foreground;
 }

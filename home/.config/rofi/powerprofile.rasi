@@ -10,10 +10,10 @@ window {
     location: center;
     anchor: center;
     width: 520px;
-    border: 2px solid;
+    border: 1px solid;
     border-radius: 0px;
     border-color: @selected;
-    background-color: @background;
+    background-color: @background-97;
 }
 
 mainbox {
@@ -35,8 +35,8 @@ inputbar {
 prompt {
     padding: 10px;
     border-radius: 0px;
-    background-color: @selected;
-    text-color: @background;
+    background-color: transparent;
+    text-color: @foreground;
 }
 
 listview {
@@ -53,8 +53,8 @@ element {
     padding: 20px 10px;
     border: 1px solid;
     border-radius: 0px;
-    border-color: @background-alt;
-    background-color: @background-alt;
+    border-color: transparent;
+    background-color: transparent;
     text-color: @foreground;
     cursor: pointer;
 }
@@ -74,6 +74,6 @@ element selected.normal {
 }
 
 element normal.normal {
-    background-color: @background-alt;
+    background-color: transparent;
     text-color: @foreground;
 }

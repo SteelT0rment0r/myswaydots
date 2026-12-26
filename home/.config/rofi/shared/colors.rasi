@@ -1,12 +1,20 @@
 * {
-    background:     #181818;
-    background-alt: #181818;
-    foreground:     #e5dac7;
+    background:     #0a0908;
+    background-alt: #0a0908;
+    foreground:     #c1c1c3;
 
-    blue:           #B7A68A;
-    cyan:           #D7C29E;
+    blue:           #5C635B;
+    cyan:           #7C807F;
 
-    selected:       #B7A68A;
-    active:         #D7C29E;
-    urgent:         #AC9C83;
+    selected:       #5C635B;
+    active:         #7C807F;
+    urgent:         #4C514C;
+
+    /* 0.97 (f7) alpha: the menu panel itself. Every row, prompt, entry and
+       message below is set to `transparent` in the themes, so the panel
+       reads as a single surface and nothing stacks opaquely on top of it;
+       only the selected/active/urgent highlight keeps an opaque fill. The
+       plain colors above stay opaque, for text and for those highlights. */
+    background-97:     #0a0908f7;
+    background-alt-97: #0a0908f7;
 }

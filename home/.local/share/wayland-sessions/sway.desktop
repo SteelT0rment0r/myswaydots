@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Sway
-Comment=Sway rice (NVIDIA: --unsupported-gpu)
+Comment=Sway session (NVIDIA: --unsupported-gpu, Intel primary GPU)
 Exec=sh -c "exec $HOME/.config/sway/launch"
 Type=Application
 DesktopNames=sway;wlroots

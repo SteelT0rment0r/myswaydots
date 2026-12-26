@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Give the terminal, shell and Neovim a fixed neon ANSI palette.
+
+Everything else on the desktop - sway window borders, waybar accents, rofi,
+the browser chrome, btop, cava - keeps the wallpaper-derived palette that
+`wal -i` produced, so those still shift with every wallpaper change.
+
+This script only overwrites artifacts that render *terminal text*:
+
+    sequences           OSC 4/10/11... pushed to running terminals by
+                        pywal-reload, i.e. what `ls`, git, TUIs and prompts
+                        actually draw with
+    colors-foot.ini     foot ANSI colors, read at terminal startup
+    colors-kitty.conf   kitty ANSI colors, read at terminal startup
+    ghostty theme       ghostty ANSI colors, read at terminal startup
+    colors-nvim.json    the palette ~/.config/nvim/init.lua reads
+    colors-zsh.sh       prompt + zsh-syntax-highlighting colors
+
+The chromatic slots are a fixed, fully saturated neon set (see NEON below)
+because wallpapers with a narrow hue range collapse pywal's output into
+near-monochrome where nothing can be told apart. Background and foreground
+still come from the wallpaper, so the terminal keeps matching the desktop.
+
+Must run *after* generate-colors: it reads the wallpaper palette back out of
+~/.cache/wal/colors.
+
+Usage: vibrant-terminal [wallpaper-path]
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+CACHE = Path(os.environ.get("PYWAL_CACHE_DIR", str(HOME / ".cache" / "wal")))
+WALLPAPER_PALETTE = CACHE / "colors"
+
+# S=100%, L=64% - maximum saturation, bright enough to stay legible on the
+# very dark backgrounds pywal produces. Hue order follows the conventional
+# ANSI layout so red still means "error", green "ok", blue "directory".
+NEON = [
+    "#FF4747",  # 1 red     errors, deletions, failed commands
+    "#47FF94",  # 2 green   success, additions, executables
+    "#FFE047",  # 3 yellow  warnings, modified files, strings, numbers
+    "#4794FF",  # 4 blue    directories, functions, types
+    "#FF47FF",  # 5 magenta identifiers, constants, special values
+    "#47F0FF",  # 6 cyan    accent: prompts, selection, types
+]
+# Bright twins (9-14), L=74%: lighter than the regulars so `ls -l`, git and
+# diff output stay readable instead of repeating the same six hues.
+NEON_BRIGHT = [
+    "#FF7A7A",  # 9
+    "#7AFFB2",  # 10
+    "#FFE97A",  # 11
+    "#7AB2FF",  # 12
+    "#FF7AFF",  # 13
+    "#7AF4FF",  # 14
+]
+# Bright black: comments, line numbers, inactive UI. Dimmer than the
+# foreground so comments recede, bright enough to actually read.
+MUTED = "#8B949E"
+
+# Used only if ~/.cache/wal/colors is missing or truncated.
+FALLBACK_BG = "#0A0E1F"
+FALLBACK_FG = "#E6E6E6"
+
+
+def fail(message):
+    print(f"vibrant-terminal: {message}", file=sys.stderr)
+    return 1
+
+
+def wallpaper_palette():
+    """(background, foreground) from the wallpaper-derived palette."""
+    try:
+        lines = [line.strip() for line in WALLPAPER_PALETTE.read_text().splitlines()
+                 if line.strip().startswith("#")]
+    except OSError:
+        lines = []
+    bg = lines[0] if lines else FALLBACK_BG
+    fg = lines[15] if len(lines) > 15 else FALLBACK_FG
+    return bg, fg
+
+
+def build_palette(bg, fg):
+    """The 16 ANSI slots: wallpaper at the ends, neon in between."""
+    return [bg, *NEON, fg, MUTED, *NEON_BRIGHT, fg]
+
+
+def write_sequences(palette, bg, fg, wallpaper):
+    """Re-render ~/.cache/wal/sequences so pywal-reload pushes neon colors.
+
+    Reuses pywal's own writer instead of hand-rolling OSC 4/10/11 escapes,
+    so the byte format stays identical to what the rest of the pipeline
+    already expects.
+    """
+    from pywal import sequences as wal_sequences
+
+    theme = {
+        "alpha": "100",
+        "wallpaper": wallpaper,
+        "special": {"background": bg, "foreground": fg, "cursor": fg},
+        "colors": {f"color{i}": color for i, color in enumerate(palette)},
+    }
+    wal_sequences.send(theme, cache_dir=str(CACHE), to_send=False)
+
+
+def foot_config(palette, bg, fg):
+    accent = palette[6]
+    lines = [
+        "[colors-dark]",
+        f"foreground={fg.lstrip('#')}",
+        f"background={bg.lstrip('#')}",
+        f"selection-foreground={bg.lstrip('#')}",
+        f"selection-background={accent.lstrip('#')}",
+        f"cursor={bg.lstrip('#')} {fg.lstrip('#')}",
+        "",
+    ]
+    for i, color in enumerate(palette[:8]):
+        lines.append(f"regular{i}={color.lstrip('#')}")
+    for i, color in enumerate(palette[8:16], start=0):
+        lines.append(f"bright{i}={color.lstrip('#')}")
+    return "\n".join(lines) + "\n"
+
+
+def kitty_config(palette, bg, fg):
+    lines = [
+        f"background {bg}",
+        f"foreground {fg}",
+        f"cursor {fg}",
+        f"selection_foreground {bg}",
+        f"selection_background {palette[6]}",
+    ]
+    lines += [f"color{i} {color}" for i, color in enumerate(palette)]
+    return "\n".join(lines) + "\n"
+
+
+def ghostty_config(palette, bg, fg):
+    lines = [
+        f"background = {bg}",
+        f"foreground = {fg}",
+        f"cursor-color = {fg}",
+        f"selection-background = {palette[6]}",
+        f"selection-foreground = {bg}",
+    ]
+    lines += [f"palette = {i}={color}" for i, color in enumerate(palette)]
+    return "\n".join(lines) + "\n"
+
+
+def nvim_config(palette, bg, fg, wallpaper):
+    return json.dumps({
+        "wallpaper": wallpaper,
+        "background": bg,
+        "foreground": fg,
+        "cursor": fg,
+        "colors": {f"color{i}": color for i, color in enumerate(palette)},
+    }, indent=2) + "\n"
+
+
+def zsh_config(palette, bg, fg):
+    """PYWAL_* exports consumed by ~/.zshrc (prompt + syntax highlighting)."""
+    lines = [
+        f'export PYWAL_BG="{bg}"',
+        f'export PYWAL_FG="{fg}"',
+        f'export PYWAL_ACCENT="{palette[6]}"',
+        f'export PYWAL_MUTED="{palette[8]}"',
+    ]
+    lines += [f'export PYWAL_COLOR{i}="{color}"' for i, color in enumerate(palette)]
+    lines += [
+        "if [[ -n ${ZSH_VERSION-} ]]; then",
+        f"  PROMPT='%B%F{{{palette[6]}}}%n%f%b%F{{{palette[8]}}} --> %f'",
+        "fi",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv):
+    if not WALLPAPER_PALETTE.exists():
+        return fail(f"{WALLPAPER_PALETTE} missing - run `wal -i <wallpaper>` first")
+
+    bg, fg = wallpaper_palette()
+    palette = build_palette(bg, fg)
+    wallpaper = (argv[1] if len(argv) > 1 else None) or "None"
+
+    CACHE.mkdir(parents=True, exist_ok=True)
+
+    try:
+        write_sequences(palette, bg, fg, wallpaper)
+    except Exception as exc:  # pywal is optional; the rest still applies
+        print(f"vibrant-terminal: sequences: {exc}", file=sys.stderr)
+
+    foot = foot_config(palette, bg, fg)
+    (CACHE / "colors-foot.ini").write_text(foot)
+    # foot.ini includes the cache copy; the config-local copy exists so
+    # nothing needs a hardcoded path to this machine's home directory.
+    foot_dir = HOME / ".config" / "foot"
+    foot_dir.mkdir(parents=True, exist_ok=True)
+    (foot_dir / "pywal-colors.ini").write_text(foot)
+
+    (CACHE / "colors-kitty.conf").write_text(kitty_config(palette, bg, fg))
+
+    ghostty_dir = HOME / ".config" / "ghostty" / "themes"
+    ghostty_dir.mkdir(parents=True, exist_ok=True)
+    (ghostty_dir / "pywal").write_text(ghostty_config(palette, bg, fg))
+
+    (CACHE / "colors-nvim.json").write_text(nvim_config(palette, bg, fg, wallpaper))
+
+    (CACHE / "colors-zsh.sh").write_text(zsh_config(palette, bg, fg))
+
+    print(f"vibrant-terminal: neon palette applied to terminal/shell/nvim "
+          f"(bg={bg})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

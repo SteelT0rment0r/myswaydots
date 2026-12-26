@@ -6,6 +6,16 @@ export XDG_SESSION_DESKTOP=sway
 export DESKTOP_SESSION=sway
 export XKB_DEFAULT_LAYOUT=tr
 
+# Hybrid laptop: run sway entirely on the Intel iGPU (panel is on card0/eDP-1).
+# NOTE: WLR_DRM_DEVICES is a colon-separated list, so by-path names like
+# pci-0000:00:02.0-card CANNOT be used here (they get split at the colons).
+# Intel i915 is card0, NVIDIA is card1.
+export WLR_DRM_DEVICES=/dev/dri/card0
+# Stop glvnd from loading NVIDIA's EGL vendor ahead of Mesa.
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+export MESA_LOADER_DRIVER_OVERRIDE=iris
+export LIBVA_DRIVER_NAME=iHD
+
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 
 mkdir -p "$HOME/.local/state" "$HOME/.cache/wal"

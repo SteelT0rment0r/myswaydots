@@ -14,8 +14,8 @@
 
 /** ********** Waybar Window ********** **/
 window#waybar {
-    /* 0.86 opacity so the wallpaper shows through the bar */
-    background-color: alpha(@background, 0.86);
+    /* Fully opaque so the wallpaper never bleeds through the bar. */
+    background-color: alpha(@background, 0.97);
     color: @background;
     border: 0px solid @blue;
     transition-property: background-color;

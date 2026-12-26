@@ -3,8 +3,23 @@
 DIR="$HOME/.config/sway"
 RASI="$HOME/.config/rofi/screenshot.rasi"
 
+user_dir() {
+    local d line
+    d="$(xdg-user-dir "$1" 2>/dev/null || true)"
+    if [[ -z "$d" || "$d" == "/" ]]; then
+        line="$(grep -m1 "^XDG_${1}_DIR=" "$HOME/.config/user-dirs.dirs" 2>/dev/null)"
+        if [[ -n "$line" ]]; then
+            d="${line#*=}"
+            d="${d%\"}"; d="${d#\"}"
+            d="${d//\$HOME/$HOME}"
+        fi
+    fi
+    [[ -z "$d" || "$d" == "/" ]] && d="$HOME/$1"
+    printf '%s\n' "$d"
+}
+
 prompt='Screenshot / Recording'
-mesg="Screenshots :: $(xdg-user-dir PICTURES)/Screenshots"
+mesg="Screenshots :: $(user_dir PICTURES)/Screenshots"
 
 # Options
 option_1='Capture Desktop'
@@ -51,13 +66,13 @@ run_rofi() {
 # Screenshot filename
 time="$(date +%Y-%m-%d-%H-%M-%S)"
 
-dir="$(xdg-user-dir PICTURES)/Screenshots"
+dir="$(user_dir PICTURES)/Screenshots"
 file="Screenshot_${time}.png"
 
 mkdir -p "$dir"
 
 # Recording directory
-record_dir="$(xdg-user-dir VIDEOS)/Recordings"
+record_dir="$(user_dir VIDEOS)/Recordings"
 mkdir -p "$record_dir"
 
 # Notifications

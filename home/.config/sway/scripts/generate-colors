@@ -65,7 +65,7 @@ red, green, yellow, blue, magenta, cyan = "red", "green", "yellow", "blue", "mag
 gray, white, black = "darkgray", "white", "black"
 
 yazi_theme = {
-    "app": {"overall": style(bg=black, fg=white)},
+    "app": {"overall": style(bg="reset", fg=white)},
     "mgr": {
         "cwd": style(fg=cyan),
         "find_keyword": style(fg=yellow, attrs="bold = true, italic = true, underline = true"),
@@ -204,36 +204,11 @@ for name, targets in (
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)
 
-kitty_lines = [
-    f"background {colors[0]}",
-    f"foreground {colors[15]}",
-    f"cursor {colors[15]}",
-    f"selection_foreground {colors[0]}",
-    f"selection_background {colors[6]}",
-]
-kitty_lines += [f"color{i} {color}" for i, color in enumerate(colors)]
-(cache / "colors-kitty.conf").write_text("\n".join(kitty_lines) + "\n")
-
-foot_lines = [
-    "[colors-dark]",
-    f"foreground={colors[15].lstrip('#')}",
-    f"background={colors[0].lstrip('#')}",
-    f"selection-foreground={colors[0].lstrip('#')}",
-    f"selection-background={colors[6].lstrip('#')}",
-    f"cursor={colors[0].lstrip('#')} {colors[15].lstrip('#')}",
-    "",
-]
-for i, color in enumerate(colors[:8]):
-    foot_lines.append(f"regular{i}={color.lstrip('#')}")
-for i, color in enumerate(colors[8:16], start=0):
-    foot_lines.append(f"bright{i}={color.lstrip('#')}")
-(cache / "colors-foot.ini").write_text("\n".join(foot_lines) + "\n")
-
-# Foot reads its config at startup, so keep the included color file itself
-# up to date (foot.ini: include=~/.config/foot/pywal-colors.ini).
-foot_dir = HOME / ".config" / "foot"
-foot_dir.mkdir(parents=True, exist_ok=True)
-(foot_dir / "pywal-colors.ini").write_text("\n".join(foot_lines) + "\n")
+# Terminal-facing artifacts (the OSC sequences, foot, kitty, ghostty, the
+# shell palette and the Neovim palette) are deliberately *not* rendered here:
+# they get a fixed neon palette from vibrant-terminal instead, so terminal
+# text stays vivid no matter how monochrome the wallpaper is. Everything
+# below keeps the wallpaper-derived palette.
 
 wal_json = {
     "background": colors[0],
@@ -243,20 +218,8 @@ wal_json = {
 }
 (cache / "colors.json").write_text(json.dumps(wal_json, indent=2) + "\n")
 
-# Zsh prompt/colors (sourced by ~/.zshrc when running inside sway session)
-zsh_lines = [
-    f'export PYWAL_BG="{colors[0]}"',
-    f'export PYWAL_FG="{colors[15]}"',
-    f'export PYWAL_ACCENT="{colors[6]}"',
-    f'export PYWAL_MUTED="{colors[8]}"',
-    f'export PYWAL_COLOR1="{colors[1]}"',
-    f'export PYWAL_COLOR4="{colors[4]}"',
-    f'export PYWAL_COLOR6="{colors[6]}"',
-    "if [[ -n ${ZSH_VERSION-} ]]; then",
-    f"  PROMPT='%B%F{{{colors[6]}}}%n%f%b%F{{{colors[8]}}} --> %f'",
-    "fi",
-]
-(cache / "colors-zsh.sh").write_text("\n".join(zsh_lines) + "\n")
+# colors-zsh.sh (prompt + zsh-syntax-highlighting) is written by
+# vibrant-terminal, for the same reason as the terminal configs above.
 
 # btop
 btop = cache / "colors-btop.theme"

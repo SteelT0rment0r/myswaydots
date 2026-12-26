@@ -33,8 +33,17 @@ apply_wallpaper() {
     echo "pywal: $wallpaper"
 
     # -n/-s/-e/-t keep pywal from touching the wallpaper, terminals, GTK/Xresources, sway or TTYs.
+    # The palette written here stays wallpaper-derived: sway window borders,
+    # waybar accents, rofi, the browser chrome and btop all shift with the
+    # wallpaper, exactly as they did before.
     wal -i "$wallpaper" -q -n -s -e -t || echo "pywal: wal failed" >&2
     "$SCRIPTS/generate-colors"
+    # Terminal text only - the ANSI sequences, foot/kitty/ghostty, the shell
+    # palette and the Neovim palette - gets the fixed neon set layered on top,
+    # so command lines and code stay vivid even when the wallpaper yields a
+    # near-monochrome palette.
+    "$SCRIPTS/vibrant-terminal" "$wallpaper" \
+        || echo "pywal: vibrant-terminal failed" >&2
     # Recolor already-open terminals/TUIs (foot only reads its config at start).
     "$SCRIPTS/pywal-reload"
 

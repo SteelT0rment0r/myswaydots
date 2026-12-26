@@ -29,11 +29,11 @@ window {
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
-    border: 2px solid;
+    border: 1px solid;
     border-radius: 0px;
     border-color:                @selected;
     cursor:                      "default";
-    background-color:            @background;
+    background-color:            @background-97;
 }
 
 /*****----- Main Box -----*****/
@@ -60,8 +60,8 @@ inputbar {
 
 prompt {
     enabled:                     true;
-    background-color:            inherit;
-    text-color:                  inherit;
+    background-color:            transparent;
+    text-color:                  @foreground;
 }
 
 textbox-prompt-colon {
@@ -69,18 +69,18 @@ textbox-prompt-colon {
     padding:                     8px 0px;
     expand:                      false;
     str:                         ">";
-    background-color:            inherit;
-    text-color:                  inherit;
+    background-color:            transparent;
+    text-color:                  @foreground;
 }
 
 entry {
     enabled:                     true;
     padding:                     8px 0px;
-    background-color:            inherit;
-    text-color:                  inherit;
+    background-color:            transparent;
+    text-color:                  @foreground;
     cursor:                      text;
     placeholder:                 "Search...";
-    placeholder-color:           inherit;
+    placeholder-color:           @foreground;
 }
 
 /*****----- Listview -----*****/
@@ -106,7 +106,7 @@ scrollbar {
     handle-width:                2px;
     handle-color:                @selected;
     border-radius: 0px;
-    background-color:            @background-alt;
+    background-color:            transparent;
 }
 
 /*****----- Elements -----*****/
@@ -123,7 +123,7 @@ element {
 
 element normal.normal,
 element alternate.normal {
-    background-color:            @background;
+    background-color:            transparent;
     text-color:                  @foreground;
 }
 
@@ -176,7 +176,7 @@ mode-switcher {
 button {
     padding:                     8px 12px;
     border-radius: 0px;
-    background-color:            @background-alt;
+    background-color:            transparent;
     text-color:                  inherit;
     cursor:                      pointer;
 }
@@ -192,7 +192,7 @@ message {
     margin:                      0px;
     padding:                     8px 12px;
     border-radius: 0px;
-    background-color:            @background-alt;
+    background-color:            transparent;
     text-color:                  @foreground;
 }
 
@@ -209,7 +209,7 @@ textbox {
 
 error-message {
     padding:                     30px;
-    background-color:            @background;
+    background-color:            transparent;
     text-color:                  @foreground;
 }
 

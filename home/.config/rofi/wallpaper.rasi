@@ -7,7 +7,6 @@ configuration {
 
 * {
     background:      @background;
-    card:            @background-alt;
     foreground:      @foreground;
     muted:           @foreground;
     selected:        @selected;
@@ -25,9 +24,9 @@ window {
     fullscreen:       false;
     width:            1180px;
     border-radius:    0px;
-    border:           2px;
+     border: 1px;
     border-color:     @selected;
-    background-color: @background;
+    background-color: @background-97;
     cursor:           "default";
 }
 
@@ -52,7 +51,7 @@ textbox-prompt-colon {
     str:              "  Wallpaper";
     padding:          12px 22px;
     border-radius: 0px;
-    background-color: @card;
+    background-color: transparent;
     text-color:       @foreground;
     vertical-align:   0.5;
 }
@@ -60,11 +59,11 @@ textbox-prompt-colon {
 entry {
     padding:          12px 22px;
     border-radius: 0px;
-    background-color: @card;
+    background-color: transparent;
     text-color:       @foreground;
     cursor:           text;
     placeholder:      "Search…";
-    placeholder-color: @muted;
+    placeholder-color: @foreground;
     vertical-align:   0.5;
 }
 
@@ -87,7 +86,7 @@ element {
     padding:          10px;
     spacing:          8px;
     border-radius: 0px;
-    background-color: @card;
+    background-color: transparent;
     cursor:           pointer;
 }
 
@@ -121,7 +120,7 @@ message {
 textbox {
     padding:          12px 22px;
     border-radius: 0px;
-    background-color: @card;
+    background-color: transparent;
     text-color:       @muted;
     horizontal-align: 0.5;
     vertical-align:   0.5;

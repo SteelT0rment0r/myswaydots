@@ -10,10 +10,10 @@ window {
     location: center;
     anchor: center;
     width: 520px;
-    border: 2px solid;
+    border: 1px solid;
     border-radius: 0px;
     border-color: @selected;
-    background-color: @background;
+    background-color: @background-97;
 }
 
 mainbox {
@@ -35,15 +35,15 @@ inputbar {
 prompt {
     padding: 10px;
     border-radius: 0px;
-    background-color: @selected;
-    text-color: @background;
+    background-color: transparent;
+    text-color: @foreground;
 }
 
 message {
     margin: 0px;
     padding: 10px;
     border-radius: 0px;
-    background-color: @background-alt;
+    background-color: transparent;
     text-color: @foreground;
 }
 
@@ -68,7 +68,7 @@ element {
     padding: 12px 20px;
     border: 0px;
     border-radius: 0px;
-    background-color: @background-alt;
+    background-color: transparent;
     text-color: @foreground;
     cursor: pointer;
 }
@@ -83,7 +83,7 @@ element-text {
 }
 
 element normal.normal {
-    background-color: @background-alt;
+    background-color: transparent;
     text-color: @foreground;
 }
 
@@ -95,5 +95,5 @@ scrollbar {
     handle-width: 2px;
     handle-color: @selected;
     border-radius: 0px;
-    background-color: @background-alt;
+    background-color: transparent;
 }
