@@ -15,8 +15,8 @@
     "margin": 0, 					// Space around the bar
     "margin-top": 0, 				// Space above the bar
     "margin-bottom": 0, 			// Space below the bar
-    "margin-left": 1, 				// Space to the left of the bar
-    "margin-right": 1, 				// Space to the right of the bar
+    "margin-left": 0, 				// Space to the left of the bar
+    "margin-right": 0, 				// Space to the right of the bar
     "fixed-center": true, 			// Center modules position
     "reload_style_on_change": true, // Reload changes
 

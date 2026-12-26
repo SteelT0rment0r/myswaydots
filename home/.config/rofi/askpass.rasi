@@ -19,8 +19,8 @@ window {
     padding:                     30px;
     border: 1px solid;
     border-radius: 0px;
-    border-color:                @background-alt-97;
-    background-color:            @background-97;
+    border-color:                @background-alt-96;
+    background-color:            @background-96;
     cursor:                      "default";
     children:                    [ "inputbar", "listview" ];
 }

@@ -165,6 +165,22 @@ _insert-newline() { LBUFFER+=$'\n' }
 zle -N _insert-newline
 bindkey '\e[13;2u' _insert-newline
 
+# ls -> eza ------------------------------------------------------------
+# eza keeps ls's semantics (no hidden files unless -a) and picks up the
+# pywal palette like every other TUI. --icons=always is what stops it
+# reading as plain ls (v0.23.5 made --icons take an explicit value, so a
+# bare --icons swallows the path argument). Maple Mono NF is a Nerd Font,
+# so the glyphs render. `command ls` still reaches /usr/bin/ls.
+alias ls='eza --icons=always'
+
+# cat -> bat -----------------------------------------------------------
+# --paging=never is the point: bat's syntax highlighting without it taking
+# over the screen. Piped output stays raw (bat drops line numbers, grid and
+# colour when stdout is not a tty), and `cat > file` still works because
+# stdout is redirected there, so bat reads stdin instead of querying the
+# terminal. `command cat` reaches /usr/bin/cat.
+alias cat='bat --paging=never'
+
 # Sway pywal helpers -------------------------------------------------
 # Force the new palette into running terminals/TUIs right now.
 alias pyfetch='fastfetch --config ~/.config/fastfetch/config.jsonc'

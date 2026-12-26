@@ -10,11 +10,11 @@
     active:         {color6};
     urgent:         {color3};
 
-    /* 0.97 (f7) alpha: the menu panel itself. Every row, prompt, entry and
+    /* 0.96 (f5) alpha: the menu panel itself. Every row, prompt, entry and
        message below is set to `transparent` in the themes, so the panel
        reads as a single surface and nothing stacks opaquely on top of it;
        only the selected/active/urgent highlight keeps an opaque fill. The
        plain colors above stay opaque, for text and for those highlights. */
-    background-97:     {background}f7;
-    background-alt-97: {background}f7;
+    background-96:     {background}f5;
+    background-alt-96: {background}f5;
 }}

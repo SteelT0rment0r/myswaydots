@@ -8,10 +8,10 @@ set $scripts ~/.config/sway/scripts
 
 # --- look -------------------------------------------------------
 font "Maple Mono NF Bold 10"
-gaps inner 3
-gaps outer 2
+gaps inner 2
+gaps outer 1
 # Title bars on every layout with a 1px border (tabbed already draws tabs).
-default_border pixel 2
+default_border pixel 1
 # hide_edge_borders --i3 smart_no_gaps
 focus_wrapping yes
 mouse_warping container
@@ -25,14 +25,15 @@ for_window [app_id="wiremix"] move scratchpad, scratchpad show, resize set 900 6
 bindsym $mod+m exec swaymsg '[app_id="wiremix"] scratchpad show' || foot -a wiremix -e wiremix
 
 # --- pywal palette (rewritten by pywal-wallpaper) ----------------
-client.focused #5C635B #0a0908 #c1c1c3 #5C635B #5C635B
-client.focused_inactive #0a0908 #0a0908 #878788 #0a0908 #0a0908
-client.unfocused #0a0908 #0a0908 #878788 #0a0908 #0a0908
-client.urgent #51613E #0a0908 #c1c1c3 #51613E #51613E
-client.background #0a0908
+client.focused #62697C #0A0E1F #b4b8c1 #62697C #62697C
+client.focused_inactive #0A0E1F #0A0E1F #7d8087 #0A0E1F #0A0E1F
+client.unfocused #0A0E1F #0A0E1F #7d8087 #0A0E1F #0A0E1F
+client.urgent #43495C #0A0E1F #b4b8c1 #43495C #43495C
+client.background #0A0E1F
 
 #Opacity
-for_window [all] opacity 0.97
+for_window [all] opacity 0.96
+for_window [app_id="librewolf"] opacity 0.98
 
 # --- output -----------------------------------------------------
 output * bg "~/Pictures/Wallpapers/voidgruv.png" fill #0d0f11

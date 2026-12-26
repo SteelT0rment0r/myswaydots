@@ -14,7 +14,7 @@ window {
     border: 1px solid;
     border-radius: 0px;
     border-color: @selected;
-    background-color: @background-97;
+    background-color: @background-96;
 }
 
 mainbox {

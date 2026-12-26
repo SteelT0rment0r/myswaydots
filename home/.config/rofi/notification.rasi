@@ -21,7 +21,7 @@ window {
     border-radius:               0px;
     border-color:                @selected;
     cursor:                      "default";
-    background-color:            @background-97;
+    background-color:            @background-96;
 }
 
 /*****----- Main Box -----*****/
